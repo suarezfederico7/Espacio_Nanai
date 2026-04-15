@@ -1,0 +1,84 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Contacto — {{ config.nombre_sitio }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Contacto</h1>
+    <p class="page-hero-subtitle">Estamos para ayudarte. ¡Escribinos!</p>
+  </div>
+</section>
+
+<section class="section-nanai">
+  <div class="container">
+    <div class="row g-5 justify-content-center">
+
+      <div class="col-lg-4">
+        <div class="contact-info-card">
+          <h5 class="mb-4">Información de contacto</h5>
+          <ul class="contact-list">
+            {% if config.email_principal %}
+            <li>
+              <i class="bi bi-envelope-fill"></i>
+              <a href="mailto:{{ config.email_principal }}">{{ config.email_principal }}</a>
+            </li>
+            {% endif %}
+            {% if config.telefono %}
+            <li><i class="bi bi-telephone-fill"></i> {{ config.telefono }}</li>
+            {% endif %}
+            {% if config.direccion %}
+            <li><i class="bi bi-geo-alt-fill"></i> {{ config.direccion }}</li>
+            {% endif %}
+          </ul>
+
+          {% if config.google_maps_url %}
+          <a href="{{ config.google_maps_url }}" target="_blank" class="btn btn-nanai w-100 mt-3">
+            <i class="bi bi-map me-2"></i> Cómo llegar
+          </a>
+          {% endif %}
+
+          {% if redes %}
+          <div class="mt-4 pt-3 border-top">
+            <p class="fw-semibold mb-3 small">Redes sociales</p>
+            <div>
+              {% for red in redes %}
+              <a href="{{ red.url }}" target="_blank" rel="noopener" class="social-icon me-2" title="{{ red.get_plataforma_display }}">
+                <i class="bi {{ red.icono }}"></i>
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="contact-form-card">
+          <h5 class="mb-4">Envianos un mensaje</h5>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                {{ field.label }}
+                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+              </label>
+              {{ field }}
+              {% if field.errors %}
+              <div class="invalid-feedback d-block">{{ field.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-nanai w-100 py-3">
+              <i class="bi bi-send me-2"></i> Enviar mensaje
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

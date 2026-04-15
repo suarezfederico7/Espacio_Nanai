@@ -1,0 +1,70 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Servicios — {{ config.nombre_sitio }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Nuestros Servicios</h1>
+    <p class="page-hero-subtitle">Acompañamiento terapéutico especializado</p>
+  </div>
+</section>
+
+<section class="section-nanai">
+  <div class="container">
+    {% if servicios %}
+    <div class="row g-5">
+      {% for servicio in servicios %}
+      <div class="col-lg-6">
+        <div class="service-detail-card">
+          <div class="row g-4 align-items-start">
+            <div class="col-auto">
+              {% if servicio.imagen %}
+              <img src="{{ servicio.imagen.url }}" alt="{{ servicio.titulo }}" class="service-detail-img"{% if servicio.imagen_ancho %} width="{{ servicio.imagen_ancho }}" height="{{ servicio.imagen_alto }}"{% endif %}>
+              {% else %}
+              <div class="service-detail-icon"><i class="bi {{ servicio.icono }}"></i></div>
+              {% endif %}
+            </div>
+            <div class="col">
+              <h3 class="service-detail-title">{{ servicio.titulo }}</h3>
+              {% if servicio.para_quienes %}
+              <span class="service-badge mb-3 d-inline-block">{{ servicio.para_quienes }}</span>
+              {% endif %}
+              <p class="service-detail-desc">{{ servicio.descripcion }}</p>
+              {% if servicio.url_turno %}
+              <a href="{{ servicio.url_turno }}" target="_blank" class="btn btn-nanai mt-2">
+                <i class="bi bi-calendar2-check me-2"></i>Sacar turno
+              </a>
+              {% elif servicio.email_turno %}
+              <a href="mailto:{{ servicio.email_turno }}" class="btn btn-nanai mt-2">
+                <i class="bi bi-envelope me-2"></i>Pedir turno por email
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-heart-pulse"></i>
+      <p>Próximamente publicaremos nuestros servicios.</p>
+    </div>
+    {% endif %}
+
+    {% if config.solo_particular %}
+    <div class="alert-particular mt-5">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      {{ config.texto_solo_particular }}
+    </div>
+    {% endif %}
+
+    <div class="text-center mt-5">
+      <p class="text-muted mb-3">¿Tenés dudas sobre qué servicio es para vos?</p>
+      <a href="{% url 'web:contacto' %}" class="btn btn-nanai px-5">Consultanos</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

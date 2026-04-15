@@ -1,0 +1,339 @@
+{% extends 'web/panel/base_panel.html' %}
+{% load static %}
+
+{% block title %}Estilo visual{% endblock %}
+{% block page_title %}Estilo visual del sitio{% endblock %}
+{% block nav_estilo %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+.config-group {
+  border: 1.5px solid #f0e8e8;
+  border-radius: 12px;
+  margin-bottom: 1.4rem;
+  overflow: hidden;
+}
+.config-group-header {
+  background: var(--pastel);
+  padding: .75rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  border-bottom: 1.5px solid #f0e8e8;
+}
+.config-group-header i { color: var(--rose); font-size: 1.05rem; }
+.config-group-title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: .85rem;
+  color: var(--rose);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.config-group-body { padding: 1.2rem; background: #fff; }
+
+.field-row { margin-bottom: 1.1rem; }
+.field-row:last-child { margin-bottom: 0; }
+.field-label {
+  display: block;
+  font-weight: 700;
+  font-size: .87rem;
+  color: var(--rose);
+  margin-bottom: .4rem;
+}
+.field-help {
+  font-size: .78rem;
+  color: #868e96;
+  margin-top: .25rem;
+}
+
+/* Preview de fuente */
+.font-preview {
+  margin-top: .5rem;
+  padding: .65rem 1rem;
+  background: var(--pastel);
+  border-radius: 10px;
+  font-size: 1.1rem;
+  transition: font-family .3s;
+}
+
+/* Logo preview */
+.logo-preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: .5rem;
+  padding: .75rem 1rem;
+  background: var(--pastel);
+  border-radius: 10px;
+}
+.logo-preview-wrap img {
+  transition: height .25s;
+  width: auto;
+  display: block;
+}
+
+/* Chips de color */
+.color-chips {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-top: .35rem;
+}
+.color-chip {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .38rem .8rem;
+  border: 2px solid transparent;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 700;
+  transition: all .2s;
+  background: #fafafa;
+  border-color: #e9ecef;
+}
+.color-chip:hover { border-color: var(--light); background: var(--pastel); }
+.color-chip.selected { border-color: var(--rose); background: var(--pastel); }
+.color-swatch {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0,0,0,.08);
+  flex-shrink: 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="panel-breadcrumb">
+  <a href="{% url 'web:panel' %}">Inicio</a>
+  <i class="bi bi-chevron-right"></i>
+  Estilo visual
+</div>
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--rose),var(--hot));display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;flex-shrink:0;box-shadow:0 4px 14px rgba(113,73,74,.25);">
+    <i class="bi bi-palette-fill"></i>
+  </div>
+  <div>
+    <h5 class="panel-card-title mb-0">Estilo visual</h5>
+    <p class="mb-0" style="font-size:.82rem;color:#868e96;">Configurá la tipografía, el tamaño del logo, el fondo del menú y el pie de página.</p>
+  </div>
+</div>
+
+<form method="post" class="panel-form">
+  {% csrf_token %}
+
+  <!-- ── TIPOGRAFÍA ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-fonts"></i>
+      <span class="config-group-title">Tipografía</span>
+    </div>
+    <div class="config-group-body">
+
+      <div class="row g-3">
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.tipografia_titulo.id_for_label }}">Fuente de títulos</label>
+          {{ form.tipografia_titulo }}
+          <div class="font-preview" id="previewTitulo" style="font-family:{{ estilo.css_font_titulo }};">
+            Espacio Nanai Fonoaudiología
+          </div>
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.tipografia_cuerpo.id_for_label }}">Fuente del cuerpo</label>
+          {{ form.tipografia_cuerpo }}
+          <div class="font-preview" id="previewCuerpo" style="font-family:{{ estilo.css_font_cuerpo }};">
+            Acompañamiento terapéutico especializado con amor y dedicación.
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-4 field-row mt-2">
+        <label class="field-label" for="{{ form.tamano_fuente_base.id_for_label }}">Tamaño base de la fuente</label>
+        {{ form.tamano_fuente_base }}
+        <p class="field-help">Afecta el tamaño general del texto en toda la página.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── HEADER ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-layout-navbar-fill"></i>
+      <span class="config-group-title">Menú de navegación (header)</span>
+    </div>
+    <div class="config-group-body">
+
+      <div class="field-row">
+        <label class="field-label">Altura del logo</label>
+        <div class="d-flex align-items-center gap-3">
+          <input type="range" id="logoSlider" min="32" max="120" value="{{ estilo.header_logo_alto }}"
+                 style="flex:1;accent-color:var(--rose);">
+          <span id="logoValLabel" style="font-weight:800;color:var(--rose);min-width:50px;">{{ estilo.header_logo_alto }} px</span>
+          <div style="display:none;">{{ form.header_logo_alto }}</div>
+        </div>
+        <div class="logo-preview-wrap mt-2">
+          <img id="logoPreviewImg"
+               src="{% if config.logo %}{{ config.logo.url }}{% else %}{% static 'web/images/logo_nanai.svg' %}{% endif %}"
+               alt="Logo" style="height:{{ estilo.header_logo_alto }}px;">
+          <span style="font-size:.82rem;color:#868e96;">Vista previa del logo en el header</span>
+        </div>
+      </div>
+
+      <div class="field-row mt-3">
+        <label class="field-label">Fondo del menú de navegación</label>
+        <div style="display:none;">{{ form.header_fondo }}</div>
+        <div class="color-chips" id="headerFondoChips">
+          <div class="color-chip {% if estilo.header_fondo == 'blanco' %}selected{% endif %}" data-val="blanco">
+            <span class="color-swatch" style="background:#fff;"></span> Blanco
+          </div>
+          <div class="color-chip {% if estilo.header_fondo == 'suave' %}selected{% endif %}" data-val="suave">
+            <span class="color-swatch" style="background:#FADCD6;"></span> Rosa suave
+          </div>
+          <div class="color-chip {% if estilo.header_fondo == 'oscuro' %}selected{% endif %}" data-val="oscuro">
+            <span class="color-swatch" style="background:#71494A;"></span> Oscuro / Vino
+          </div>
+          <div class="color-chip {% if estilo.header_fondo == 'transparente' %}selected{% endif %}" data-val="transparente">
+            <span class="color-swatch" style="background:linear-gradient(135deg,#eee 50%,#fff 50%);"></span> Transparente
+          </div>
+        </div>
+        <p class="field-help mt-1">La opción transparente solo se ve bien cuando hay un banner al tope de la página.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-layout-sidebar-inset-reverse"></i>
+      <span class="config-group-title">Pie de página (footer)</span>
+    </div>
+    <div class="config-group-body">
+
+      <div class="field-row">
+        <label class="field-label">Color de fondo del footer</label>
+        <div style="display:none;">{{ form.footer_fondo }}</div>
+        <div class="color-chips" id="footerFondoChips">
+          <div class="color-chip {% if estilo.footer_fondo == 'oscuro' %}selected{% endif %}" data-val="oscuro">
+            <span class="color-swatch" style="background:#2d2020;"></span> Oscuro (predeterminado)
+          </div>
+          <div class="color-chip {% if estilo.footer_fondo == 'rose' %}selected{% endif %}" data-val="rose">
+            <span class="color-swatch" style="background:#71494A;"></span> Vino / Marca
+          </div>
+          <div class="color-chip {% if estilo.footer_fondo == 'blanco' %}selected{% endif %}" data-val="blanco">
+            <span class="color-swatch" style="background:#fff;"></span> Blanco / Claro
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Botones -->
+  <div class="d-flex gap-3 flex-wrap">
+    <button type="submit" class="btn-panel">
+      <i class="bi bi-check-lg me-1"></i> Guardar cambios
+    </button>
+    <a href="{% url 'web:home' %}" target="_blank" class="btn-panel-outline ms-auto">
+      <i class="bi bi-box-arrow-up-right me-1"></i> Ver sitio
+    </a>
+  </div>
+
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* ── Mapa de fuentes para preview en tiempo real ── */
+const FONT_CSS = {
+  playfair:     "'Playfair Display', serif",
+  lora:         "'Lora', serif",
+  merriweather: "'Merriweather', serif",
+  montserrat:   "'Montserrat', sans-serif",
+  raleway:      "'Raleway', sans-serif",
+  nunito:       "'Nunito', sans-serif",
+  opensans:     "'Open Sans', sans-serif",
+  lato:         "'Lato', sans-serif",
+  roboto:       "'Roboto', sans-serif",
+  poppins:      "'Poppins', sans-serif",
+};
+const FONT_GFONTS = {
+  playfair:     'Playfair+Display:ital,wght@0,600;1,500',
+  lora:         'Lora:wght@400;600;700',
+  merriweather: 'Merriweather:wght@300;400;700',
+  montserrat:   'Montserrat:wght@300;400;600;700;800',
+  raleway:      'Raleway:wght@300;400;600;700;800',
+  nunito:       'Nunito:wght@300;400;600;700;800',
+  opensans:     'Open+Sans:wght@300;400;600;700',
+  lato:         'Lato:wght@300;400;700',
+  roboto:       'Roboto:wght@300;400;500;700',
+  poppins:      'Poppins:wght@300;400;500;600;700',
+};
+
+function loadFont(key) {
+  const id = 'gf-' + key;
+  if (!document.getElementById(id) && FONT_GFONTS[key]) {
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' + FONT_GFONTS[key] + '&display=swap';
+    document.head.appendChild(link);
+  }
+}
+
+/* Preview tipografía título */
+const selTitulo  = document.querySelector('[name="tipografia_titulo"]');
+const prevTitulo = document.getElementById('previewTitulo');
+if (selTitulo) {
+  selTitulo.addEventListener('change', function () {
+    loadFont(this.value);
+    if (prevTitulo) prevTitulo.style.fontFamily = FONT_CSS[this.value] || '';
+  });
+}
+
+/* Preview tipografía cuerpo */
+const selCuerpo  = document.querySelector('[name="tipografia_cuerpo"]');
+const prevCuerpo = document.getElementById('previewCuerpo');
+if (selCuerpo) {
+  selCuerpo.addEventListener('change', function () {
+    loadFont(this.value);
+    if (prevCuerpo) prevCuerpo.style.fontFamily = FONT_CSS[this.value] || '';
+  });
+}
+
+/* Slider altura logo */
+const slider       = document.getElementById('logoSlider');
+const logoValLabel = document.getElementById('logoValLabel');
+const logoInput    = document.querySelector('[name="header_logo_alto"]');
+const logoImg      = document.getElementById('logoPreviewImg');
+if (slider) {
+  slider.addEventListener('input', function () {
+    const v = this.value;
+    if (logoValLabel) logoValLabel.textContent = v + ' px';
+    if (logoInput)    logoInput.value = v;
+    if (logoImg)      logoImg.style.height = v + 'px';
+  });
+}
+
+/* Chips header fondo */
+function makeChips(containerId, inputName) {
+  const container = document.getElementById(containerId);
+  const input     = document.querySelector('[name="' + inputName + '"]');
+  if (!container || !input) return;
+  container.querySelectorAll('.color-chip').forEach(chip => {
+    chip.addEventListener('click', function () {
+      container.querySelectorAll('.color-chip').forEach(c => c.classList.remove('selected'));
+      this.classList.add('selected');
+      input.value = this.dataset.val;
+    });
+  });
+}
+makeChips('headerFondoChips', 'header_fondo');
+makeChips('footerFondoChips', 'footer_fondo');
+</script>
+{% endblock %}

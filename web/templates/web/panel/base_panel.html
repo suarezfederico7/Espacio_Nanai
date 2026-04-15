@@ -1,0 +1,637 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Panel{% endblock %} — Espacio Nanai</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'web/css/panel.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="panel-body">
+
+<!-- ── Sidebar ── -->
+<aside class="panel-sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <img src="{% static 'web/images/logo_nanai.svg' %}" alt="Espacio Nanai" class="sidebar-logo" style="filter:brightness(0) invert(1);">
+    <button class="sidebar-close d-lg-none" id="sidebarClose">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <p class="nav-section-label">General</p>
+    <a href="{% url 'web:panel' %}" class="sidebar-link {% block nav_inicio %}{% endblock %}">
+      <i class="bi bi-house-fill"></i> Inicio
+    </a>
+    <a href="{% url 'web:panel_config' %}" class="sidebar-link {% block nav_config %}{% endblock %}">
+      <i class="bi bi-sliders"></i> Configuración del sitio
+    </a>
+    <a href="{% url 'web:panel_layout' %}" class="sidebar-link {% block nav_layout %}{% endblock %}">
+      <i class="bi bi-layout-wtf"></i> Diseño de la página
+    </a>
+    <a href="{% url 'web:panel_estilo' %}" class="sidebar-link {% block nav_estilo %}{% endblock %}">
+      <i class="bi bi-palette-fill"></i> Estilo visual
+    </a>
+    <a href="{% url 'web:panel_correo' %}" class="sidebar-link {% block nav_correo %}{% endblock %}">
+      <i class="bi bi-envelope-gear-fill"></i> Correo electrónico
+    </a>
+
+    <p class="nav-section-label mt-3">Contenido</p>
+    <a href="{% url 'web:panel_banners' %}" class="sidebar-link {% block nav_banners %}{% endblock %}">
+      <i class="bi bi-image-fill"></i> Banners
+    </a>
+    <a href="{% url 'web:panel_servicios' %}" class="sidebar-link {% block nav_servicios %}{% endblock %}">
+      <i class="bi bi-heart-pulse-fill"></i> Servicios
+    </a>
+    <a href="{% url 'web:panel_equipo' %}" class="sidebar-link {% block nav_equipo %}{% endblock %}">
+      <i class="bi bi-people-fill"></i> Equipo
+    </a>
+    <a href="{% url 'web:panel_galeria' %}" class="sidebar-link {% block nav_galeria %}{% endblock %}">
+      <i class="bi bi-images"></i> Galería
+    </a>
+    <a href="{% url 'web:panel_videos' %}" class="sidebar-link {% block nav_videos %}{% endblock %}">
+      <i class="bi bi-camera-video-fill"></i> Videos
+    </a>
+    <a href="{% url 'web:panel_recursos' %}" class="sidebar-link {% block nav_recursos %}{% endblock %}">
+      <i class="bi bi-file-earmark-fill"></i> Recursos
+    </a>
+    <a href="{% url 'web:panel_redes' %}" class="sidebar-link {% block nav_redes %}{% endblock %}">
+      <i class="bi bi-share-fill"></i> Redes sociales
+    </a>
+
+    <p class="nav-section-label mt-3">Comunicación</p>
+    <a href="{% url 'web:panel_mensajes' %}" class="sidebar-link {% block nav_mensajes %}{% endblock %}">
+      <i class="bi bi-chat-dots-fill"></i> Mensajes
+      {% if mensajes_nuevos %}
+      <span class="badge-new">{{ mensajes_nuevos }}</span>
+      {% endif %}
+    </a>
+
+    <p class="nav-section-label mt-3">Accesos</p>
+    <a href="{% url 'web:home' %}" target="_blank" class="sidebar-link">
+      <i class="bi bi-box-arrow-up-right"></i> Ver sitio
+    </a>
+    {% if request.user.is_staff %}
+    <a href="{% url 'admin:index' %}" class="sidebar-link">
+      <i class="bi bi-shield-lock-fill"></i> Admin avanzado
+    </a>
+    {% endif %}
+    <a href="{% url 'web:logout' %}" class="sidebar-link sidebar-link-danger">
+      <i class="bi bi-box-arrow-left"></i> Cerrar sesión
+    </a>
+  </nav>
+</aside>
+
+<!-- ── Overlay móvil ── -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ── Contenido principal ── -->
+<div class="panel-main">
+
+  <!-- Topbar -->
+  <header class="panel-topbar">
+    <button class="topbar-toggle d-lg-none" id="sidebarToggle">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-title">{% block page_title %}Panel{% endblock %}</div>
+    <div class="topbar-user">
+      <i class="bi bi-person-circle me-1"></i>
+      <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  {% if messages %}
+  <div class="px-4 pt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Página -->
+  <div class="panel-content">
+    {% block content %}{% endblock %}
+  </div>
+
+</div>
+
+<!-- ── Modal Editor de Imagen ── -->
+<div class="modal fade" id="imgEditorModal" tabindex="-1" aria-labelledby="imgEditorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-lg-down">
+    <div class="modal-content img-editor-modal-content">
+
+      <div class="modal-header img-editor-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-crop" style="font-size:1.2rem;color:var(--rose);"></i>
+          <h5 class="modal-title mb-0" id="imgEditorModalLabel">Editor de imagen</h5>
+          <span class="img-editor-filename text-muted" id="imgEditorFilename"></span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body img-editor-body p-0">
+
+        <!-- Toolbar -->
+        <div class="img-editor-toolbar">
+
+          <!-- Proporciones -->
+          <div class="img-editor-toolbar-group">
+            <span class="img-editor-group-label">Proporción</span>
+            <div class="img-editor-btn-group">
+              <button type="button" class="img-editor-btn img-editor-btn-active" data-ratio="NaN" title="Libre">
+                <i class="bi bi-bounding-box"></i> Libre
+              </button>
+              <button type="button" class="img-editor-btn" data-ratio="1" title="Cuadrado 1:1">1:1</button>
+              <button type="button" class="img-editor-btn" data-ratio="1.7778" title="16:9">16:9</button>
+              <button type="button" class="img-editor-btn" data-ratio="1.3333" title="4:3">4:3</button>
+              <button type="button" class="img-editor-btn" data-ratio="1.5" title="3:2">3:2</button>
+              <button type="button" class="img-editor-btn" data-ratio="0.6667" title="2:3 (retrato)">2:3</button>
+            </div>
+          </div>
+
+          <!-- Rotación -->
+          <div class="img-editor-toolbar-group">
+            <span class="img-editor-group-label">Rotar</span>
+            <div class="img-editor-btn-group">
+              <button type="button" class="img-editor-btn" id="imgEdRotL" title="Rotar -90°">
+                <i class="bi bi-arrow-counterclockwise"></i> 90°
+              </button>
+              <button type="button" class="img-editor-btn" id="imgEdRotR" title="Rotar +90°">
+                <i class="bi bi-arrow-clockwise"></i> 90°
+              </button>
+            </div>
+          </div>
+
+          <!-- Voltear -->
+          <div class="img-editor-toolbar-group">
+            <span class="img-editor-group-label">Voltear</span>
+            <div class="img-editor-btn-group">
+              <button type="button" class="img-editor-btn" id="imgEdFlipH" title="Voltear horizontal">
+                <i class="bi bi-symmetry-vertical"></i> H
+              </button>
+              <button type="button" class="img-editor-btn" id="imgEdFlipV" title="Voltear vertical">
+                <i class="bi bi-symmetry-horizontal"></i> V
+              </button>
+            </div>
+          </div>
+
+          <!-- Zoom -->
+          <div class="img-editor-toolbar-group">
+            <span class="img-editor-group-label">Zoom</span>
+            <div class="img-editor-btn-group">
+              <button type="button" class="img-editor-btn" id="imgEdZoomIn" title="Acercar">
+                <i class="bi bi-zoom-in"></i>
+              </button>
+              <button type="button" class="img-editor-btn" id="imgEdZoomOut" title="Alejar">
+                <i class="bi bi-zoom-out"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reset -->
+          <div class="img-editor-toolbar-group">
+            <button type="button" class="img-editor-btn img-editor-btn-muted" id="imgEdReset" title="Restablecer">
+              <i class="bi bi-arrow-repeat"></i> Restablecer
+            </button>
+          </div>
+
+        </div><!-- /toolbar -->
+
+        <!-- Área de recorte -->
+        <div class="img-editor-crop-area">
+          <img id="imgEditorSource" alt="Imagen a editar" style="max-width:100%;display:block;">
+        </div>
+
+      </div><!-- /modal-body -->
+
+      <div class="modal-footer img-editor-footer">
+
+        <!-- Fila 1: Tamaño de salida -->
+        <div class="img-editor-resize-row w-100">
+          <span class="img-editor-format-label"><i class="bi bi-aspect-ratio me-1"></i>Tamaño de salida:</span>
+
+          <select id="imgEdPreset" class="img-format-select img-editor-preset-sel">
+            <option value="">— Automático (tamaño del recorte) —</option>
+            <optgroup label="Banners">
+              <option value="1920x600">Banner web — 1920 × 600</option>
+              <option value="800x400">Banner móvil — 800 × 400</option>
+            </optgroup>
+            <optgroup label="Perfil / Equipo">
+              <option value="400x400">Cuadrado — 400 × 400</option>
+              <option value="300x300">Ícono — 300 × 300</option>
+            </optgroup>
+            <optgroup label="Servicios / Galería">
+              <option value="800x600">Servicio — 800 × 600</option>
+              <option value="1200x900">Galería — 1200 × 900</option>
+            </optgroup>
+            <optgroup label="Video">
+              <option value="640x360">Miniatura — 640 × 360</option>
+              <option value="1280x720">HD — 1280 × 720</option>
+            </optgroup>
+            <optgroup label="Logos e íconos">
+              <option value="300x150">Logo — 300 × 150</option>
+              <option value="64x64">Favicon — 64 × 64</option>
+            </optgroup>
+          </select>
+
+          <div class="img-editor-size-inputs">
+            <input type="number" id="imgEdW" class="img-editor-size-input" placeholder="Ancho" min="1" max="8000">
+            <span class="img-editor-size-sep">×</span>
+            <input type="number" id="imgEdH" class="img-editor-size-input" placeholder="Alto" min="1" max="8000">
+            <span class="img-editor-size-sep" style="font-size:.78rem;color:#aaa;">px</span>
+            <button type="button" id="imgEdLockRatio" class="img-editor-btn img-editor-lock-btn" title="Bloquear proporción al escribir">
+              <i class="bi bi-unlock" id="imgEdLockIcon"></i>
+            </button>
+          </div>
+
+          <span id="imgEdSizeHint" class="img-editor-size-hint"></span>
+        </div>
+
+        <!-- Fila 2: Formato + acciones -->
+        <div class="d-flex align-items-center gap-2 flex-wrap w-100 mt-2 pt-2" style="border-top:1px solid #f0e0e8;">
+          <label class="img-editor-format-label">
+            <i class="bi bi-file-image me-1"></i>Guardar como:
+          </label>
+          <select id="imgEditorFormat" class="img-format-select">
+            <option value="original">Original (sin cambios)</option>
+            <option value="image/jpeg">JPEG (.jpg)</option>
+            <option value="image/png">PNG (.png)</option>
+            <option value="image/webp">WebP (.webp)</option>
+          </select>
+          <div class="ms-auto d-flex gap-2">
+            <button type="button" class="btn-panel-outline" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn-panel" id="imgEditorApply">
+              <i class="bi bi-check-lg me-1"></i>Aplicar
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script>
+/* ── Sidebar toggle ── */
+const sidebar  = document.getElementById('sidebar');
+const overlay  = document.getElementById('sidebarOverlay');
+const toggle   = document.getElementById('sidebarToggle');
+const closeBtn = document.getElementById('sidebarClose');
+function openSidebar()  { sidebar.classList.add('open');    overlay.classList.add('active'); }
+function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('active'); }
+if (toggle)   toggle.addEventListener('click', openSidebar);
+if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+if (overlay)  overlay.addEventListener('click', closeSidebar);
+</script>
+
+<!-- ── Image upload: editor + preview + formato + resize ── -->
+<script>
+(function () {
+  'use strict';
+
+  const EXT_MAP = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+  function formatBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  }
+  function baseName(n) { return n.replace(/\.[^.]+$/, ''); }
+
+  /* ── State global del editor ── */
+  let cropper       = null;
+  let activeInput   = null;
+  let activeFile    = null;
+  let activePrevImg = null;
+  let activePrevMeta= null;
+  let activePrevBox = null;
+  let flipH = 1, flipV = 1;
+  let ratioLocked   = false;
+  let lockRatio     = 1;     // W/H cuando el bloqueo está activo
+
+  /* ── Referencias del modal ── */
+  const modalEl    = document.getElementById('imgEditorModal');
+  const editorImg  = document.getElementById('imgEditorSource');
+  const applyBtn   = document.getElementById('imgEditorApply');
+  const formatSel  = document.getElementById('imgEditorFormat');
+  const filenameLbl= document.getElementById('imgEditorFilename');
+  const wInput     = document.getElementById('imgEdW');
+  const hInput     = document.getElementById('imgEdH');
+  const lockBtn    = document.getElementById('imgEdLockRatio');
+  const lockIcon   = document.getElementById('imgEdLockIcon');
+  const presetSel  = document.getElementById('imgEdPreset');
+  const sizeHint   = document.getElementById('imgEdSizeHint');
+  const bsModal    = new bootstrap.Modal(modalEl, { backdrop: 'static' });
+
+  /* ── Actualizar indicador del tamaño actual del recorte ── */
+  function updateSizeHint() {
+    if (!cropper) return;
+    const d = cropper.getData(true);
+    sizeHint.textContent = 'Recorte actual: ' + d.width + ' × ' + d.height + ' px';
+  }
+
+  /* ── Bloqueo de proporción ── */
+  lockBtn.addEventListener('click', function () {
+    ratioLocked = !ratioLocked;
+    lockIcon.className = ratioLocked ? 'bi bi-lock-fill' : 'bi bi-unlock';
+    lockBtn.classList.toggle('img-editor-btn-active', ratioLocked);
+    if (ratioLocked) {
+      const w = parseInt(wInput.value) || 0;
+      const h = parseInt(hInput.value) || 0;
+      // Si ambos tienen valor, usar su ratio; si no, tomar del recorte actual
+      if (w > 0 && h > 0) {
+        lockRatio = w / h;
+      } else if (cropper) {
+        const d = cropper.getData(true);
+        lockRatio = d.height > 0 ? d.width / d.height : 1;
+      }
+    }
+  });
+
+  /* ── Cambio manual en W → ajusta H si bloqueado ── */
+  wInput.addEventListener('input', function () {
+    presetSel.value = '';
+    if (!ratioLocked || !lockRatio) return;
+    const w = parseInt(wInput.value) || 0;
+    if (w > 0) hInput.value = Math.round(w / lockRatio);
+  });
+
+  /* ── Cambio manual en H → ajusta W si bloqueado ── */
+  hInput.addEventListener('input', function () {
+    presetSel.value = '';
+    if (!ratioLocked || !lockRatio) return;
+    const h = parseInt(hInput.value) || 0;
+    if (h > 0) wInput.value = Math.round(h * lockRatio);
+  });
+
+  /* ── Selección de preset ── */
+  presetSel.addEventListener('change', function () {
+    const val = presetSel.value;
+    if (!val) {
+      wInput.value = '';
+      hInput.value = '';
+      return;
+    }
+    const [pw, ph] = val.split('x').map(Number);
+    wInput.value = pw;
+    hInput.value = ph;
+    if (ratioLocked) lockRatio = pw / ph;
+  });
+
+  /* ── Botones de toolbar ── */
+  document.getElementById('imgEdRotL').addEventListener('click',    () => cropper && cropper.rotate(-90));
+  document.getElementById('imgEdRotR').addEventListener('click',    () => cropper && cropper.rotate(90));
+  document.getElementById('imgEdZoomIn').addEventListener('click',  () => cropper && cropper.zoom(0.1));
+  document.getElementById('imgEdZoomOut').addEventListener('click', () => cropper && cropper.zoom(-0.1));
+  document.getElementById('imgEdReset').addEventListener('click', () => {
+    if (!cropper) return;
+    flipH = 1; flipV = 1;
+    cropper.reset();
+    cropper.setData({ scaleX: 1, scaleY: 1 });
+    wInput.value = '';
+    hInput.value = '';
+    presetSel.value = '';
+  });
+
+  document.getElementById('imgEdFlipH').addEventListener('click', () => {
+    if (!cropper) return;
+    flipH *= -1;
+    cropper.scaleX(flipH);
+  });
+  document.getElementById('imgEdFlipV').addEventListener('click', () => {
+    if (!cropper) return;
+    flipV *= -1;
+    cropper.scaleY(flipV);
+  });
+
+  /* ── Botones de proporción ── */
+  document.querySelectorAll('[data-ratio]').forEach(btn => {
+    btn.addEventListener('click', function () {
+      if (!cropper) return;
+      document.querySelectorAll('[data-ratio]').forEach(b => b.classList.remove('img-editor-btn-active'));
+      this.classList.add('img-editor-btn-active');
+      const r = parseFloat(this.dataset.ratio);
+      cropper.setAspectRatio(isNaN(r) ? NaN : r);
+    });
+  });
+
+  /* ── Abrir editor ── */
+  function openEditor(file, inputEl, prevImg, prevMeta, prevBox) {
+    activeInput    = inputEl;
+    activeFile     = file;
+    activePrevImg  = prevImg;
+    activePrevMeta = prevMeta;
+    activePrevBox  = prevBox;
+    flipH = 1; flipV = 1;
+
+    // Limpiar tamaño al abrir (cada imagen empieza sin preset forzado)
+    wInput.value   = '';
+    hInput.value   = '';
+    presetSel.value= '';
+    sizeHint.textContent = '';
+
+    filenameLbl.textContent = file.name;
+
+    const inputFmtSel = inputEl.closest('.img-upload-wrapper').querySelector('.img-format-select');
+    if (inputFmtSel) formatSel.value = inputFmtSel.value;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      editorImg.src = e.target.result;
+      bsModal.show();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ── Inicializar Cropper al abrir el modal ── */
+  modalEl.addEventListener('shown.bs.modal', function () {
+    if (cropper) { cropper.destroy(); cropper = null; }
+    document.querySelectorAll('[data-ratio]').forEach(b => b.classList.remove('img-editor-btn-active'));
+    document.querySelector('[data-ratio="NaN"]').classList.add('img-editor-btn-active');
+
+    cropper = new Cropper(editorImg, {
+      viewMode: 1,
+      dragMode: 'move',
+      autoCropArea: 1,
+      restore: false,
+      guides: true,
+      center: true,
+      highlight: false,
+      cropBoxMovable: true,
+      cropBoxResizable: true,
+      toggleDragModeOnDblclick: true,
+      responsive: true,
+      ready:   updateSizeHint,
+      cropend: updateSizeHint,
+    });
+  });
+
+  /* ── Destruir Cropper al cerrar ── */
+  modalEl.addEventListener('hidden.bs.modal', function () {
+    if (cropper) { cropper.destroy(); cropper = null; }
+    editorImg.src = '';
+  });
+
+  /* ── Aplicar recorte + resize ── */
+  applyBtn.addEventListener('click', function () {
+    if (!cropper || !activeFile) return;
+
+    const mime = formatSel.value === 'original'
+      ? (activeFile.type || 'image/jpeg')
+      : formatSel.value;
+    const mimeResolved = mime.startsWith('image/') ? mime : 'image/jpeg';
+
+    const outW = parseInt(wInput.value)  || 0;
+    const outH = parseInt(hInput.value) || 0;
+
+    const canvasOpts = {
+      imageSmoothingEnabled: true,
+      imageSmoothingQuality: 'high',
+      fillColor: mimeResolved === 'image/jpeg' ? '#ffffff' : 'transparent',
+    };
+    if (outW > 0) canvasOpts.width  = outW;
+    if (outH > 0) canvasOpts.height = outH;
+
+    const canvas = cropper.getCroppedCanvas(canvasOpts);
+
+    canvas.toBlob(function (blob) {
+      const ext  = EXT_MAP[mimeResolved] || 'jpg';
+      const name = baseName(activeFile.name) + '.' + ext;
+      const newFile = new File([blob], name, { type: mimeResolved });
+
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(newFile);
+        activeInput.files = dt.files;
+      } catch (e) {
+        console.warn('DataTransfer no soportado.');
+      }
+
+      const dataUrl = canvas.toDataURL(mimeResolved, 0.92);
+      activePrevImg.src  = dataUrl;
+      activePrevMeta.textContent =
+        canvas.width + ' × ' + canvas.height + ' px — ' +
+        formatBytes(blob.size) + ' (' + ext.toUpperCase() + ')';
+      activePrevBox.classList.add('has-preview');
+
+      const inputFmtSel = activeInput.closest('.img-upload-wrapper').querySelector('.img-format-select');
+      if (inputFmtSel) inputFmtSel.value = formatSel.value;
+
+      bsModal.hide();
+    }, mimeResolved, 0.92);
+  });
+
+  /* ── Construir vista previa ── */
+  function buildPreviewBox() {
+    const box = document.createElement('div');
+    box.className = 'img-preview-box';
+
+    const badge = document.createElement('span');
+    badge.className = 'img-preview-badge';
+    badge.textContent = 'Vista previa';
+    box.appendChild(badge);
+
+    const img = document.createElement('img');
+    img.alt = 'Vista previa';
+    box.appendChild(img);
+
+    const meta = document.createElement('div');
+    meta.className = 'img-preview-meta';
+    box.appendChild(meta);
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'img-preview-edit-btn';
+    editBtn.innerHTML = '<i class="bi bi-crop me-1"></i>Editar imagen';
+    box.appendChild(editBtn);
+
+    return { box, img, meta, editBtn };
+  }
+
+  /* ── Potenciar cada input de imagen ── */
+  function enhanceImageInput(inputEl) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'img-upload-wrapper';
+    inputEl.parentNode.insertBefore(wrapper, inputEl);
+    wrapper.appendChild(inputEl);
+
+    const bar = document.createElement('div');
+    bar.className = 'img-format-bar';
+    const lbl = document.createElement('label');
+    lbl.textContent = 'Guardar como:';
+    bar.appendChild(lbl);
+    const sel = document.createElement('select');
+    sel.className = 'img-format-select';
+    [['original','Original (sin cambios)'],['image/jpeg','JPEG (.jpg)'],
+     ['image/png','PNG (.png)'],['image/webp','WebP (.webp)']].forEach(([v,t]) => {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = t;
+      sel.appendChild(o);
+    });
+    bar.appendChild(sel);
+
+    const { box, img: prevImg, meta: prevMeta, editBtn } = buildPreviewBox();
+
+    wrapper.appendChild(bar);
+    wrapper.appendChild(box);
+
+    inputEl.addEventListener('change', function () {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file || !file.type.startsWith('image/')) {
+        box.classList.remove('has-preview');
+        return;
+      }
+      openEditor(file, inputEl, prevImg, prevMeta, box);
+    });
+
+    editBtn.addEventListener('click', function () {
+      const file = inputEl.files && inputEl.files[0];
+      if (file && file.type.startsWith('image/')) {
+        openEditor(file, inputEl, prevImg, prevMeta, box);
+      }
+    });
+
+    sel.addEventListener('change', function () {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file || !file.type.startsWith('image/') || !box.classList.contains('has-preview')) return;
+      const mime = sel.value === 'original' ? (file.type || 'image/jpeg') : sel.value;
+      const mimeResolved = mime.startsWith('image/') ? mime : 'image/jpeg';
+      const tmpImg = new Image();
+      tmpImg.onload = function () {
+        const c = document.createElement('canvas');
+        c.width = tmpImg.naturalWidth; c.height = tmpImg.naturalHeight;
+        const cx = c.getContext('2d');
+        if (mimeResolved === 'image/jpeg') { cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height); }
+        cx.drawImage(tmpImg, 0, 0);
+        c.toBlob(function (blob) {
+          const ext = EXT_MAP[mimeResolved] || 'jpg';
+          const newFile = new File([blob], baseName(file.name)+'.'+ext, { type: mimeResolved });
+          try { const dt=new DataTransfer(); dt.items.add(newFile); inputEl.files=dt.files; } catch(e){}
+          prevImg.src = c.toDataURL(mimeResolved, 0.92);
+          prevMeta.textContent = c.width+'×'+c.height+' px — '+formatBytes(blob.size)+' ('+ext.toUpperCase()+')';
+        }, mimeResolved, 0.92);
+      };
+      tmpImg.src = prevImg.src;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('input[type="file"][data-image-upload]').forEach(enhanceImageInput);
+  });
+})();
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

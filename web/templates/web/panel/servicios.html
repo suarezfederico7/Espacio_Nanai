@@ -1,0 +1,48 @@
+{% extends 'web/panel/base_panel.html' %}
+
+{% block title %}Servicios{% endblock %}
+{% block page_title %}Servicios{% endblock %}
+{% block nav_servicios %}active{% endblock %}
+
+{% block content %}
+<div class="panel-breadcrumb">
+  <a href="{% url 'web:panel' %}">Inicio</a>
+  <i class="bi bi-chevron-right"></i><span>Servicios</span>
+</div>
+<div class="panel-card">
+  <div class="panel-card-header">
+    <h5 class="panel-card-title">Servicios</h5>
+    <a href="{% url 'web:panel_servicio_nuevo' %}" class="btn-panel"><i class="bi bi-plus-lg me-1"></i>Nuevo servicio</a>
+  </div>
+  <div class="panel-card-body p-0">
+    {% if objetos %}
+    <div class="table-responsive">
+      <table class="panel-table">
+        <thead><tr><th>Título</th><th>Para quiénes</th><th>Orden</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+          {% for obj in objetos %}
+          <tr>
+            <td><i class="bi {{ obj.icono }} me-2" style="color:var(--rose);"></i><strong>{{ obj.titulo }}</strong></td>
+            <td>{{ obj.para_quienes|default:"—" }}</td>
+            <td>{{ obj.orden }}</td>
+            <td>{% if obj.activo %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
+            <td>
+              <a href="{% url 'web:panel_servicio_editar' obj.pk %}" class="btn-panel-outline" style="padding:.3rem .8rem;font-size:.8rem;"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{% url 'web:panel_servicio_eliminar' obj.pk %}" style="display:inline;" onsubmit="return confirm('¿Eliminar?')">
+                {% csrf_token %}<button type="submit" class="btn-panel-danger ms-1" style="padding:.3rem .7rem;"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-heart-pulse" style="font-size:2.5rem;display:block;margin-bottom:.8rem;opacity:.35;"></i>
+      No hay servicios. <a href="{% url 'web:panel_servicio_nuevo' %}" style="color:var(--rose);font-weight:700;">Agregar el primero</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

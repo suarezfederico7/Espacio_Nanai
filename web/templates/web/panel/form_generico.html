@@ -1,0 +1,48 @@
+{% extends 'web/panel/base_panel.html' %}
+
+{% block title %}{{ titulo_pagina }}{% endblock %}
+{% block page_title %}{{ titulo_pagina }}{% endblock %}
+
+{% block content %}
+<div class="panel-breadcrumb">
+  <a href="{% url 'web:panel' %}">Inicio</a>
+  <i class="bi bi-chevron-right"></i>
+  <a href="{{ url_lista }}">{{ titulo_seccion }}</a>
+  <i class="bi bi-chevron-right"></i>
+  <span>{{ titulo_pagina }}</span>
+</div>
+
+<div class="panel-card" style="max-width:720px;">
+  <div class="panel-card-header">
+    <h5 class="panel-card-title">{{ titulo_pagina }}</h5>
+  </div>
+  <div class="panel-card-body">
+    <form method="post" enctype="multipart/form-data" class="panel-form">
+      {% csrf_token %}
+
+      {% for field in form %}
+      <div class="mb-4">
+        <label class="form-label" for="{{ field.id_for_label }}">
+          {{ field.label }}
+          {% if field.field.required %}<span class="text-danger ms-1">*</span>{% endif %}
+        </label>
+        {{ field }}
+        {% if field.help_text %}
+        <small class="text-muted d-block mt-1">{{ field.help_text }}</small>
+        {% endif %}
+        {% if field.errors %}
+        <div class="text-danger mt-1" style="font-size:.85rem;">{{ field.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div class="d-flex gap-2 pt-2">
+        <button type="submit" class="btn-panel">
+          <i class="bi bi-check-lg me-1"></i> Guardar
+        </button>
+        <a href="{{ url_lista }}" class="btn-panel-outline">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

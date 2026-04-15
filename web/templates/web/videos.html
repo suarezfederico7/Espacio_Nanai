@@ -1,0 +1,81 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Videos — {{ config.nombre_sitio }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Videos</h1>
+    <p class="page-hero-subtitle">Contenido educativo y de nuestra práctica</p>
+  </div>
+</section>
+
+<section class="section-nanai">
+  <div class="container">
+    {% if videos %}
+    <div class="row g-4">
+      {% for video in videos %}
+      <div class="col-lg-4 col-md-6">
+        <div class="video-card h-100">
+          {% if video.youtube_id %}
+          <div class="video-thumb" {% if video.miniatura_ancho and video.miniatura_alto %}style="--vt-ratio:{{ video.miniatura_ancho }}/{{ video.miniatura_alto }}"{% endif %} data-bs-toggle="modal" data-bs-target="#modalVideo" data-embed="{{ video.embed_url }}">
+            <img src="{{ video.thumbnail_url }}" alt="{{ video.titulo }}"{% if video.miniatura_ancho %} width="{{ video.miniatura_ancho }}" height="{{ video.miniatura_alto }}"{% endif %} loading="lazy">
+            <div class="video-play-btn"><i class="bi bi-play-circle-fill"></i></div>
+          </div>
+          {% elif video.archivo_video %}
+          <div class="ratio ratio-16x9">
+            <video controls class="rounded">
+              <source src="{{ video.archivo_video.url }}">
+            </video>
+          </div>
+          {% endif %}
+          <div class="video-card-body">
+            <h5 class="video-title">{{ video.titulo }}</h5>
+            {% if video.descripcion %}
+            <p class="video-desc">{{ video.descripcion }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-camera-video"></i>
+      <p>Próximamente subiremos nuevos videos.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Modal video -->
+<div class="modal fade" id="modalVideo" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark border-0">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="ratio ratio-16x9">
+          <iframe id="modalVideoFrame" src="" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const modalVideo = document.getElementById('modalVideo');
+if (modalVideo) {
+  modalVideo.addEventListener('show.bs.modal', e => {
+    document.getElementById('modalVideoFrame').src = e.relatedTarget.dataset.embed + '?autoplay=1';
+  });
+  modalVideo.addEventListener('hide.bs.modal', () => {
+    document.getElementById('modalVideoFrame').src = '';
+  });
+}
+</script>
+{% endblock %}

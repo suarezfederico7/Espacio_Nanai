@@ -1,0 +1,79 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Galería — {{ config.nombre_sitio }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Galería de fotos</h1>
+    <p class="page-hero-subtitle">Conocé nuestro espacio y actividades</p>
+  </div>
+</section>
+
+<section class="section-nanai">
+  <div class="container">
+
+    <!-- Filtros de categoría -->
+    <div class="filter-bar mb-5">
+      <a href="{% url 'web:galeria' %}" class="filter-btn {% if not categoria_activa %}active{% endif %}">
+        Todas
+      </a>
+      {% for key, label in categorias %}
+      <a href="{% url 'web:galeria' %}?categoria={{ key }}" class="filter-btn {% if categoria_activa == key %}active{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if fotos %}
+    <div class="gallery-grid-full">
+      {% for foto in fotos %}
+      <div class="gallery-item" {% if foto.imagen_ancho and foto.imagen_alto %}style="--gi-ratio:{{ foto.imagen_ancho }}/{{ foto.imagen_alto }}"{% endif %} data-bs-toggle="modal" data-bs-target="#modalFoto"
+           data-img="{{ foto.imagen.url }}" data-titulo="{{ foto.titulo }}" data-desc="{{ foto.descripcion }}">
+        <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}"{% if foto.imagen_ancho %} width="{{ foto.imagen_ancho }}" height="{{ foto.imagen_alto }}"{% endif %} loading="lazy">
+        <div class="gallery-overlay">
+          <i class="bi bi-zoom-in"></i>
+          {% if foto.titulo %}<span>{{ foto.titulo }}</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-images"></i>
+      <p>No hay fotos disponibles en esta categoría todavía.</p>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- Modal galería -->
+<div class="modal fade" id="modalFoto" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content bg-dark border-0">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title text-white" id="modalFotoTitulo"></h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center p-2">
+        <img id="modalFotoImg" src="" alt="" class="img-fluid rounded">
+        <p id="modalFotoDesc" class="text-light mt-2 small"></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('.gallery-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.getElementById('modalFotoImg').src = item.dataset.img;
+    document.getElementById('modalFotoTitulo').textContent = item.dataset.titulo || '';
+    document.getElementById('modalFotoDesc').textContent = item.dataset.desc || '';
+  });
+});
+</script>
+{% endblock %}

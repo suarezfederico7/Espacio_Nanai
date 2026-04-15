@@ -1,0 +1,629 @@
+{% extends 'web/panel/base_panel.html' %}
+{% load static %}
+
+{% block title %}Configurar sección{% endblock %}
+{% block page_title %}Configurar: {{ seccion }}{% endblock %}
+{% block nav_layout %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+.config-group {
+  border: 1.5px solid #f0e8e8;
+  border-radius: 12px;
+  margin-bottom: 1.4rem;
+  overflow: hidden;
+}
+.config-group-header {
+  background: var(--pastel);
+  padding: .75rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  border-bottom: 1.5px solid #f0e8e8;
+}
+.config-group-header i { color: var(--rose); font-size: 1.05rem; }
+.config-group-title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: .85rem;
+  color: var(--rose);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.config-group-body { padding: 1.2rem; background: #fff; }
+
+.field-row { margin-bottom: 1.1rem; }
+.field-row:last-child { margin-bottom: 0; }
+
+.field-label {
+  display: block;
+  font-weight: 700;
+  font-size: .87rem;
+  color: var(--rose);
+  margin-bottom: .4rem;
+}
+.field-help {
+  font-size: .78rem;
+  color: #868e96;
+  margin-top: .25rem;
+}
+
+/* Check field inline */
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .8rem;
+  background: #fafafa;
+  border: 1.5px solid #e9ecef;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.check-field:hover { border-color: var(--light); background: var(--pastel); }
+.check-field input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--rose); cursor: pointer; }
+.check-field-label { font-size: .9rem; color: var(--text); font-weight: 600; cursor: pointer; flex: 1; }
+
+/* Seccion preview badge */
+.seccion-badge-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background: linear-gradient(135deg, var(--rose), var(--hot));
+  color: #fff;
+  border-radius: 30px;
+  padding: .5rem 1.2rem;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 4px 14px rgba(113,73,74,.25);
+}
+
+/* Picker tipo de contenido */
+.tipo-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  min-width: 100px;
+  padding: .8rem 1.1rem;
+  border: 2px solid #e9ecef;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #fafafa;
+  transition: all .2s;
+}
+.tipo-option:hover { border-color: var(--light); background: var(--pastel); }
+.tipo-option.selected { border-color: var(--rose); background: var(--pastel); }
+.tipo-option input[type=radio] { display: none; }
+.tipo-icon { font-size: 1.5rem; color: var(--light); }
+.tipo-option.selected .tipo-icon { color: var(--rose); }
+.tipo-label { font-size: .82rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+
+.tipo-panel { display: none; margin-top: 1rem; }
+.tipo-panel.active { display: block; }
+
+/* Slider visual para banner_altura */
+.altura-preview {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-top: .4rem;
+}
+.altura-option {
+  flex: 1;
+  min-width: 80px;
+  border: 2px solid #e9ecef;
+  border-radius: 10px;
+  padding: .5rem .4rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  background: #fafafa;
+}
+.altura-option:hover { border-color: var(--light); background: var(--pastel); }
+.altura-option.selected {
+  border-color: var(--rose);
+  background: var(--pastel);
+}
+.altura-bar {
+  background: linear-gradient(135deg, var(--rose), var(--hot));
+  border-radius: 4px;
+  margin: 0 auto .4rem;
+  width: 100%;
+  opacity: .7;
+}
+.altura-option.selected .altura-bar { opacity: 1; }
+.altura-label { font-size: .72rem; font-weight: 700; color: var(--text); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="panel-breadcrumb">
+  <a href="{% url 'web:panel' %}">Inicio</a>
+  <i class="bi bi-chevron-right"></i>
+  <a href="{% url 'web:panel_layout' %}">Diseño de la página</a>
+  <i class="bi bi-chevron-right"></i>
+  {{ seccion }}
+</div>
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--rose),var(--hot));display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;flex-shrink:0;box-shadow:0 4px 14px rgba(113,73,74,.25);">
+    <i class="bi {{ seccion.icono }}"></i>
+  </div>
+  <div>
+    <h5 class="panel-card-title mb-0">{{ seccion }}</h5>
+    <p class="mb-0" style="font-size:.82rem;color:#868e96;">{{ seccion.descripcion }}</p>
+  </div>
+</div>
+
+<form method="post" class="panel-form">
+  {% csrf_token %}
+
+  <!-- ── GENERAL (siempre visible) ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-toggle-on"></i>
+      <span class="config-group-title">Visibilidad y apariencia</span>
+    </div>
+    <div class="config-group-body">
+
+      <div class="field-row">
+        <label class="check-field" for="{{ form.visible.id_for_label }}">
+          {{ form.visible }}
+          <span class="check-field-label">Sección visible en la página principal</span>
+        </label>
+      </div>
+
+      {% if seccion.tipo == 'custom' %}
+      <div class="field-row">
+        <label class="field-label" for="{{ form.nombre_custom.id_for_label }}">Nombre de la sección (panel)</label>
+        {{ form.nombre_custom }}
+        <p class="field-help">{{ form.nombre_custom.help_text }}</p>
+      </div>
+      {% endif %}
+
+      <div class="row g-3">
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.fondo.id_for_label }}">Color de fondo</label>
+          {{ form.fondo }}
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.padding.id_for_label }}">Espaciado vertical</label>
+          {{ form.padding }}
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.titulo_custom.id_for_label }}">Título personalizado</label>
+          {{ form.titulo_custom }}
+          <p class="field-help">{{ form.titulo_custom.help_text }}</p>
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.subtitulo_custom.id_for_label }}">Subtítulo personalizado</label>
+          {{ form.subtitulo_custom }}
+          <p class="field-help">{{ form.subtitulo_custom.help_text }}</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  {% if seccion.tipo == 'custom' %}
+  <!-- ── CONTENIDO PERSONALIZADO ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-layout-text-window"></i>
+      <span class="config-group-title">Contenido de la sección</span>
+    </div>
+    <div class="config-group-body">
+
+      <!-- Picker de tipo -->
+      <div class="field-row">
+        <label class="field-label mb-2">Tipo de contenido</label>
+        <div class="contenido-tipo-picker d-flex gap-3 flex-wrap">
+
+          <label class="tipo-option {% if form.instance.contenido_tipo == 'texto' or not form.instance.contenido_tipo %}selected{% endif %}" data-tipo="texto">
+            <input type="radio" name="contenido_tipo" value="texto"
+              {% if form.instance.contenido_tipo == 'texto' or not form.instance.contenido_tipo %}checked{% endif %}>
+            <span class="tipo-icon"><i class="bi bi-file-text"></i></span>
+            <span class="tipo-label">Texto plano</span>
+          </label>
+
+          <label class="tipo-option {% if form.instance.contenido_tipo == 'banner' %}selected{% endif %}" data-tipo="banner">
+            <input type="radio" name="contenido_tipo" value="banner"
+              {% if form.instance.contenido_tipo == 'banner' %}checked{% endif %}>
+            <span class="tipo-icon"><i class="bi bi-image-fill"></i></span>
+            <span class="tipo-label">Banner</span>
+          </label>
+
+          <label class="tipo-option {% if form.instance.contenido_tipo == 'galeria' %}selected{% endif %}" data-tipo="galeria">
+            <input type="radio" name="contenido_tipo" value="galeria"
+              {% if form.instance.contenido_tipo == 'galeria' %}checked{% endif %}>
+            <span class="tipo-icon"><i class="bi bi-images"></i></span>
+            <span class="tipo-label">Galería</span>
+          </label>
+
+        </div>
+        <p class="field-help mt-2">Define cómo se muestra el contenido de esta sección.</p>
+      </div>
+
+      <!-- Panel: texto plano -->
+      <div class="tipo-panel" id="panel-texto">
+        <div class="field-row">
+          <label class="field-label" for="{{ form.contenido.id_for_label }}">Contenido</label>
+          {{ form.contenido }}
+          <p class="field-help">{{ form.contenido.help_text }}</p>
+        </div>
+        <div class="row g-3">
+          <div class="col-sm-6 field-row">
+            <label class="field-label" for="{{ form.boton_texto.id_for_label }}">Texto del botón</label>
+            {{ form.boton_texto }}
+            <p class="field-help">Dejar vacío para no mostrar botón.</p>
+          </div>
+          <div class="col-sm-6 field-row">
+            <label class="field-label" for="{{ form.boton_url.id_for_label }}">URL del botón</label>
+            {{ form.boton_url }}
+            <p class="field-help">{{ form.boton_url.help_text }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: banner -->
+      <div class="tipo-panel" id="panel-banner">
+        <p class="field-help mb-3">Se usarán los banners cargados en <strong>Banners</strong>. Podés configurar la apariencia aquí.</p>
+        <div class="field-row">
+          <label class="field-label">Altura del banner</label>
+          <div class="altura-preview" id="alturaPreviewCustom">
+            <div class="altura-option {% if form.instance.banner_altura == '50' %}selected{% endif %}" data-val="50">
+              <div class="altura-bar" style="height:28px;"></div>
+              <div class="altura-label">Pequeño<br>50vh</div>
+            </div>
+            <div class="altura-option {% if form.instance.banner_altura == '70' %}selected{% endif %}" data-val="70">
+              <div class="altura-bar" style="height:38px;"></div>
+              <div class="altura-label">Mediano<br>70vh</div>
+            </div>
+            <div class="altura-option {% if form.instance.banner_altura == '85' or not form.instance.banner_altura %}selected{% endif %}" data-val="85">
+              <div class="altura-bar" style="height:48px;"></div>
+              <div class="altura-label">Grande<br>85vh</div>
+            </div>
+            <div class="altura-option {% if form.instance.banner_altura == '100' %}selected{% endif %}" data-val="100">
+              <div class="altura-bar" style="height:58px;"></div>
+              <div class="altura-label">Completo<br>100vh</div>
+            </div>
+          </div>
+          <div style="display:none;">{{ form.banner_altura }}</div>
+        </div>
+        <div class="row g-3 mt-1">
+          <div class="col-sm-4 field-row">
+            <label class="field-label" for="{{ form.banner_intervalo.id_for_label }}">Intervalo entre slides (seg.)</label>
+            {{ form.banner_intervalo }}
+            <p class="field-help">{{ form.banner_intervalo.help_text }}</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-sm-6 field-row">
+            <label class="check-field" for="{{ form.banner_autoplay.id_for_label }}">
+              {{ form.banner_autoplay }}
+              <span class="check-field-label">Avance automático entre slides</span>
+            </label>
+          </div>
+          <div class="col-sm-6 field-row">
+            <label class="check-field" for="{{ form.banner_indicadores.id_for_label }}">
+              {{ form.banner_indicadores }}
+              <span class="check-field-label">Mostrar puntos indicadores de posición</span>
+            </label>
+          </div>
+          <div class="col-sm-6 field-row">
+            <label class="check-field" for="{{ form.banner_controles.id_for_label }}">
+              {{ form.banner_controles }}
+              <span class="check-field-label">Mostrar flechas anterior / siguiente</span>
+            </label>
+          </div>
+          <div class="col-sm-6 field-row">
+            <label class="check-field" for="{{ form.banner_overlay.id_for_label }}">
+              {{ form.banner_overlay }}
+              <span class="check-field-label">Overlay oscuro sobre las imágenes</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: galería -->
+      <div class="tipo-panel" id="panel-galeria">
+        <p class="field-help mb-3">Se mostrarán las fotos cargadas en <strong>Galería</strong>.</p>
+        <div class="row g-3">
+          <div class="col-sm-6 field-row">
+            <label class="field-label" for="{{ form.galeria_max.id_for_label }}">Máximo de fotos</label>
+            {{ form.galeria_max }}
+            <p class="field-help">{{ form.galeria_max.help_text }}</p>
+          </div>
+          <div class="col-sm-6 field-row">
+            <label class="field-label" for="{{ form.galeria_tam_columna.id_for_label }}">Ancho mínimo de cada foto (px)</label>
+            {{ form.galeria_tam_columna }}
+            <p class="field-help">{{ form.galeria_tam_columna.help_text }}</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  {% endif %}
+
+  {% if seccion.clave == 'banners' %}
+  <!-- ── BANNERS ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-image-fill"></i>
+      <span class="config-group-title">Opciones del banner</span>
+    </div>
+    <div class="config-group-body">
+
+      <div class="field-row">
+        <label class="field-label">Altura del banner</label>
+        <div class="altura-preview" id="alturaPreview">
+          <div class="altura-option {% if form.instance.banner_altura == '50' %}selected{% endif %}" data-val="50">
+            <div class="altura-bar" style="height:28px;"></div>
+            <div class="altura-label">Pequeño<br>50vh</div>
+          </div>
+          <div class="altura-option {% if form.instance.banner_altura == '70' %}selected{% endif %}" data-val="70">
+            <div class="altura-bar" style="height:38px;"></div>
+            <div class="altura-label">Mediano<br>70vh</div>
+          </div>
+          <div class="altura-option {% if form.instance.banner_altura == '85' or not form.instance.banner_altura %}selected{% endif %}" data-val="85">
+            <div class="altura-bar" style="height:48px;"></div>
+            <div class="altura-label">Grande<br>85vh</div>
+          </div>
+          <div class="altura-option {% if form.instance.banner_altura == '100' %}selected{% endif %}" data-val="100">
+            <div class="altura-bar" style="height:58px;"></div>
+            <div class="altura-label">Completo<br>100vh</div>
+          </div>
+        </div>
+        <div style="display:none;">{{ form.banner_altura }}</div>
+      </div>
+
+      <div class="row g-3 mt-1">
+        <div class="col-sm-4 field-row">
+          <label class="field-label" for="{{ form.banner_intervalo.id_for_label }}">
+            Intervalo entre slides (seg.)
+          </label>
+          {{ form.banner_intervalo }}
+          <p class="field-help">{{ form.banner_intervalo.help_text }}</p>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-sm-6 field-row">
+          <label class="check-field" for="{{ form.banner_autoplay.id_for_label }}">
+            {{ form.banner_autoplay }}
+            <span class="check-field-label">Avance automático entre slides</span>
+          </label>
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="check-field" for="{{ form.banner_indicadores.id_for_label }}">
+            {{ form.banner_indicadores }}
+            <span class="check-field-label">Mostrar puntos indicadores de posición</span>
+          </label>
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="check-field" for="{{ form.banner_controles.id_for_label }}">
+            {{ form.banner_controles }}
+            <span class="check-field-label">Mostrar flechas anterior / siguiente</span>
+          </label>
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="check-field" for="{{ form.banner_overlay.id_for_label }}">
+            {{ form.banner_overlay }}
+            <span class="check-field-label">Overlay oscuro sobre las imágenes</span>
+          </label>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  {% elif seccion.clave == 'servicios' %}
+  <!-- ── SERVICIOS ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span class="config-group-title">Opciones de servicios</span>
+    </div>
+    <div class="config-group-body">
+      <div class="row g-3">
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.servicios_columnas.id_for_label }}">Columnas</label>
+          {{ form.servicios_columnas }}
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.servicios_max.id_for_label }}">Máximo de servicios</label>
+          {{ form.servicios_max }}
+          <p class="field-help">{{ form.servicios_max.help_text }}</p>
+        </div>
+      </div>
+      <div class="field-row">
+        <label class="check-field" for="{{ form.servicios_boton_turno.id_for_label }}">
+          {{ form.servicios_boton_turno }}
+          <span class="check-field-label">Mostrar botón de turno en cada servicio</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  {% elif seccion.clave == 'equipo' %}
+  <!-- ── EQUIPO ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-people-fill"></i>
+      <span class="config-group-title">Opciones del equipo</span>
+    </div>
+    <div class="config-group-body">
+      <div class="col-sm-6 field-row">
+        <label class="field-label" for="{{ form.equipo_max.id_for_label }}">Máximo de profesionales a mostrar</label>
+        {{ form.equipo_max }}
+        <p class="field-help">{{ form.equipo_max.help_text }}</p>
+      </div>
+    </div>
+  </div>
+
+  {% elif seccion.clave == 'galeria' %}
+  <!-- ── GALERÍA ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-images"></i>
+      <span class="config-group-title">Opciones de galería</span>
+    </div>
+    <div class="config-group-body">
+      <div class="row g-3">
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.galeria_max.id_for_label }}">Máximo de fotos</label>
+          {{ form.galeria_max }}
+          <p class="field-help">{{ form.galeria_max.help_text }}</p>
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.galeria_tam_columna.id_for_label }}">
+            Ancho mínimo de cada foto (px)
+          </label>
+          {{ form.galeria_tam_columna }}
+          <p class="field-help">{{ form.galeria_tam_columna.help_text }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% elif seccion.clave == 'videos' %}
+  <!-- ── VIDEOS ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-camera-video-fill"></i>
+      <span class="config-group-title">Opciones de videos</span>
+    </div>
+    <div class="config-group-body">
+      <div class="row g-3">
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.videos_columnas.id_for_label }}">Columnas</label>
+          {{ form.videos_columnas }}
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.videos_max.id_for_label }}">Máximo de videos</label>
+          {{ form.videos_max }}
+          <p class="field-help">{{ form.videos_max.help_text }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% elif seccion.clave == 'recursos' %}
+  <!-- ── RECURSOS ── -->
+  <div class="config-group">
+    <div class="config-group-header">
+      <i class="bi bi-file-earmark-fill"></i>
+      <span class="config-group-title">Opciones de recursos</span>
+    </div>
+    <div class="config-group-body">
+      <div class="row g-3">
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.recursos_columnas.id_for_label }}">Columnas</label>
+          {{ form.recursos_columnas }}
+        </div>
+        <div class="col-sm-6 field-row">
+          <label class="field-label" for="{{ form.recursos_max.id_for_label }}">Máximo de recursos</label>
+          {{ form.recursos_max }}
+          <p class="field-help">{{ form.recursos_max.help_text }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% endif %}
+
+  <!-- Botones -->
+  <div class="d-flex gap-3 flex-wrap align-items-center">
+    <button type="submit" class="btn-panel">
+      <i class="bi bi-check-lg me-1"></i> Guardar cambios
+    </button>
+    <a href="{% url 'web:panel_layout' %}" class="btn-panel-outline">
+      <i class="bi bi-arrow-left me-1"></i> Volver al diseño
+    </a>
+    <a href="{% url 'web:home' %}" target="_blank" class="btn-panel-outline ms-auto">
+      <i class="bi bi-box-arrow-up-right me-1"></i> Ver sitio
+    </a>
+    {% if seccion.tipo == 'custom' %}
+    <button type="button" class="btn-panel-outline ms-auto"
+            style="color:#e53935;border-color:#ffcdd2;"
+            data-bs-toggle="modal" data-bs-target="#modalEliminar">
+      <i class="bi bi-trash3 me-1"></i> Eliminar sección
+    </button>
+    {% endif %}
+  </div>
+
+</form>
+
+{% if seccion.tipo == 'custom' %}
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content" style="border-radius:14px;overflow:hidden;">
+      <div class="modal-body text-center p-4">
+        <div style="font-size:2rem;margin-bottom:.5rem;">🗑️</div>
+        <p class="fw-bold mb-1">¿Eliminar esta sección?</p>
+        <p class="text-muted mb-3" style="font-size:.85rem;">"{{ seccion }}"</p>
+        <form method="post" action="{% url 'web:panel_layout_eliminar' seccion.pk %}">
+          {% csrf_token %}
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn-panel-outline" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn-panel" style="background:#dc3545;border-color:#dc3545;">Eliminar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* ── Selector visual de altura (secciones builtin) ── */
+const alturaInput = document.querySelector('[name="banner_altura"]');
+document.querySelectorAll('#alturaPreview .altura-option').forEach(opt => {
+  opt.addEventListener('click', function () {
+    document.querySelectorAll('#alturaPreview .altura-option').forEach(o => o.classList.remove('selected'));
+    this.classList.add('selected');
+    if (alturaInput) alturaInput.value = this.dataset.val;
+  });
+});
+
+/* ── Selector visual de altura (sección personalizada — banner) ── */
+document.querySelectorAll('#alturaPreviewCustom .altura-option').forEach(opt => {
+  opt.addEventListener('click', function () {
+    document.querySelectorAll('#alturaPreviewCustom .altura-option').forEach(o => o.classList.remove('selected'));
+    this.classList.add('selected');
+    if (alturaInput) alturaInput.value = this.dataset.val;
+  });
+});
+
+/* ── Picker tipo de contenido ── */
+function activarPanel(tipo) {
+  document.querySelectorAll('.tipo-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('panel-' + tipo);
+  if (panel) panel.classList.add('active');
+}
+
+document.querySelectorAll('.tipo-option').forEach(opt => {
+  opt.addEventListener('click', function () {
+    document.querySelectorAll('.tipo-option').forEach(o => o.classList.remove('selected'));
+    this.classList.add('selected');
+    const radio = this.querySelector('input[type=radio]');
+    if (radio) { radio.checked = true; activarPanel(radio.value); }
+  });
+});
+
+// Inicializar el panel correcto al cargar
+(function () {
+  const checked = document.querySelector('.tipo-option input[type=radio]:checked');
+  if (checked) activarPanel(checked.value);
+})();
+</script>
+{% endblock %}

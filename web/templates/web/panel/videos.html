@@ -1,0 +1,54 @@
+{% extends 'web/panel/base_panel.html' %}
+
+{% block title %}Videos{% endblock %}
+{% block page_title %}Videos{% endblock %}
+{% block nav_videos %}active{% endblock %}
+
+{% block content %}
+<div class="panel-breadcrumb">
+  <a href="{% url 'web:panel' %}">Inicio</a>
+  <i class="bi bi-chevron-right"></i><span>Videos</span>
+</div>
+<div class="panel-card">
+  <div class="panel-card-header">
+    <h5 class="panel-card-title">Videos</h5>
+    <a href="{% url 'web:panel_video_nuevo' %}" class="btn-panel"><i class="bi bi-plus-lg me-1"></i>Nuevo video</a>
+  </div>
+  <div class="panel-card-body p-0">
+    {% if objetos %}
+    <div class="table-responsive">
+      <table class="panel-table">
+        <thead><tr><th style="width:90px;">Miniatura</th><th>Título</th><th>YouTube ID</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+          {% for obj in objetos %}
+          <tr>
+            <td>
+              {% if obj.thumbnail_url %}
+              <img src="{{ obj.thumbnail_url }}" class="table-thumb" alt="">
+              {% else %}
+              <div style="width:54px;height:40px;background:#f1f3f5;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#adb5bd;"><i class="bi bi-camera-video"></i></div>
+              {% endif %}
+            </td>
+            <td><strong>{{ obj.titulo }}</strong></td>
+            <td><code>{{ obj.youtube_id|default:"—" }}</code></td>
+            <td>{% if obj.activo %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
+            <td>
+              <a href="{% url 'web:panel_video_editar' obj.pk %}" class="btn-panel-outline" style="padding:.3rem .8rem;font-size:.8rem;"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{% url 'web:panel_video_eliminar' obj.pk %}" style="display:inline;" onsubmit="return confirm('¿Eliminar?')">
+                {% csrf_token %}<button type="submit" class="btn-panel-danger ms-1" style="padding:.3rem .7rem;"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-camera-video" style="font-size:2.5rem;display:block;margin-bottom:.8rem;opacity:.35;"></i>
+      No hay videos. <a href="{% url 'web:panel_video_nuevo' %}" style="color:var(--rose);font-weight:700;">Agregar el primero</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

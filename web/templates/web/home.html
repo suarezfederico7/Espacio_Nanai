@@ -1,0 +1,578 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}{{ config.nombre_sitio }} — Fonoaudiología y Musicoterapia en Flores, CABA{% endblock %}
+
+{% block content %}
+
+{% for sec in secciones_home %}
+
+{# ========== BANNERS / HERO ========== #}
+{% if sec.clave == 'banners' %}
+  {% if banners %}
+  <section id="inicio" class="hero-section">
+    <div id="heroBanners" class="carousel slide carousel-fade"
+         {% if sec.banner_autoplay %}data-bs-ride="carousel"{% endif %}
+         data-bs-interval="{{ sec.banner_intervalo_ms }}">
+
+      <div class="carousel-inner">
+        {% for banner in banners %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+          <div class="banner-bg"
+               style="{% if sec.banner_altura %}--banner-h:{{ sec.banner_altura }}vh;{% endif %}background-image:url('{{ banner.imagen.url }}');{% if banner.imagen_ancho and banner.imagen_alto %}--banner-min-h:300px;{% endif %}">
+          </div>
+          {% if sec.banner_overlay %}<div class="banner-overlay"></div>{% endif %}
+          <div class="carousel-caption-custom">
+            <div class="container">
+              <h1 class="banner-title animate-up">{{ banner.titulo }}</h1>
+              {% if banner.subtitulo %}
+              <p class="banner-subtitle animate-up delay-1">{{ banner.subtitulo }}</p>
+              {% endif %}
+              {% if banner.texto_boton and banner.url_boton %}
+              <a href="{{ banner.url_boton }}" class="btn-banner animate-up delay-2">
+                {{ banner.texto_boton }}
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if sec.banner_controles and banners|length > 1 %}
+      <button class="carousel-control-prev" type="button" data-bs-target="#heroBanners" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#heroBanners" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+      {% endif %}
+
+      {% if sec.banner_indicadores and banners|length > 1 %}
+      <div class="carousel-indicators">
+        {% for banner in banners %}
+        <button type="button" data-bs-target="#heroBanners" data-bs-slide-to="{{ forloop.counter0 }}"
+          {% if forloop.first %}class="active"{% endif %}></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+  </section>
+  {% else %}
+  <section class="hero-default">
+    <div class="container text-center py-5">
+      <h1 class="display-4 fw-bold text-brand">{{ config.nombre_sitio }}</h1>
+      <p class="lead text-muted mt-3">{{ config.tagline }}</p>
+      <a href="{% url 'web:contacto' %}" class="btn btn-nanai mt-4 px-5">Contactanos</a>
+    </div>
+  </section>
+  {% endif %}
+  {% if config.solo_particular %}
+  <div class="particular-alert">
+    <div class="container">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      {{ config.texto_solo_particular }}
+    </div>
+  </div>
+  {% endif %}
+
+
+{# ========== SERVICIOS ========== #}
+{% elif sec.clave == 'servicios' %}
+  {% if servicios %}
+  <section id="servicios" class="section-nanai {{ sec.fondo_class }}"
+           style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <span class="section-badge">Lo que hacemos</span>
+        <h2 class="section-title">{{ sec.titulo_custom|default:"Nuestros Servicios" }}</h2>
+        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Acompañamiento terapéutico especializado con amor y dedicación" }}</p>
+      </div>
+
+      <div class="row g-4 justify-content-center">
+        {% for servicio in servicios %}
+        <div class="{{ sec.servicios_col }} col-md-6">
+          <div class="service-card h-100">
+            {% if servicio.imagen %}
+            <div class="service-card-img" {% if servicio.imagen_ancho and servicio.imagen_alto %}style="--si-ratio:{{ servicio.imagen_ancho }}/{{ servicio.imagen_alto }}"{% endif %}>
+              <img src="{{ servicio.imagen.url }}" alt="{{ servicio.titulo }}"{% if servicio.imagen_ancho %} width="{{ servicio.imagen_ancho }}" height="{{ servicio.imagen_alto }}"{% endif %}>
+            </div>
+            {% else %}
+            <div class="service-card-icon">
+              <i class="bi {{ servicio.icono }}"></i>
+            </div>
+            {% endif %}
+            <div class="service-card-body">
+              <h3 class="service-card-title">{{ servicio.titulo }}</h3>
+              {% if servicio.para_quienes %}
+              <span class="service-badge">{{ servicio.para_quienes }}</span>
+              {% endif %}
+              <p class="service-card-desc">{{ servicio.descripcion }}</p>
+              {% if sec.servicios_boton_turno %}
+                {% if servicio.url_turno %}
+                <a href="{{ servicio.url_turno }}" target="_blank" class="btn-service">
+                  <i class="bi bi-calendar2-check me-1"></i> Sacar turno
+                </a>
+                {% elif servicio.email_turno %}
+                <a href="mailto:{{ servicio.email_turno }}" class="btn-service">
+                  <i class="bi bi-envelope me-1"></i> Pedir turno
+                </a>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="{% url 'web:servicios' %}" class="btn btn-outline-nanai">Ver todos los servicios</a>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+
+{# ========== EQUIPO ========== #}
+{% elif sec.clave == 'equipo' %}
+  <section id="nosotros" class="section-nanai {{ sec.fondo_class }}"
+           style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="section-badge">Quiénes somos</span>
+          <h2 class="section-title">{{ sec.titulo_custom|default:"Un espacio creado con amor" }}</h2>
+          <p class="text-muted mt-3">
+            {{ sec.subtitulo_custom|default:"En Espacio Nanai creemos que cada proceso terapéutico es único. Te acompañamos de manera empática y amorosa, respetando tus tiempos y necesidades." }}
+          </p>
+          {% if not sec.subtitulo_custom %}
+          <p class="text-muted">
+            Nuestras consultas son en el <strong>Barrio de Flores, CABA</strong>. Te esperamos.
+          </p>
+          {% endif %}
+          {% if config.google_maps_url %}
+          <a href="{{ config.google_maps_url }}" target="_blank" class="btn btn-nanai mt-3">
+            <i class="bi bi-geo-alt me-2"></i> Ver ubicación
+          </a>
+          {% endif %}
+          <a href="{% url 'web:nosotros' %}" class="btn btn-outline-nanai mt-3 ms-2">Conocer el equipo</a>
+        </div>
+        <div class="col-lg-6">
+          {% if profesionales %}
+          <div class="row g-3">
+            {% for prof in profesionales %}
+            <div class="col-sm-6">
+              <div class="team-card">
+                {% if prof.foto %}
+                <img src="{{ prof.foto.url }}" alt="{{ prof.nombre }}" class="team-card-photo">
+                {% else %}
+                <div class="team-card-placeholder"><i class="bi bi-person-circle"></i></div>
+                {% endif %}
+                <h5 class="team-card-name">{{ prof.nombre }}</h5>
+                <p class="team-card-role">{{ prof.titulo_profesional }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+{# ========== GALERÍA ========== #}
+{% elif sec.clave == 'galeria' %}
+  {% if fotos %}
+  <section id="galeria" class="section-nanai {{ sec.fondo_class }}"
+           style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <span class="section-badge">Nuestro espacio</span>
+        <h2 class="section-title">{{ sec.titulo_custom|default:"Galería de fotos" }}</h2>
+        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Conocé nuestro lugar de trabajo" }}</p>
+      </div>
+
+      <div class="gallery-grid"
+           style="grid-template-columns:repeat(auto-fill,minmax({{ sec.galeria_tam_columna }}px,1fr));">
+        {% for foto in fotos %}
+        <div class="gallery-item"
+             {% if foto.imagen_ancho and foto.imagen_alto %}style="--gi-ratio:{{ foto.imagen_ancho }}/{{ foto.imagen_alto }}"{% endif %}
+             data-bs-toggle="modal" data-bs-target="#modalFoto"
+             data-img="{{ foto.imagen.url }}" data-titulo="{{ foto.titulo }}" data-desc="{{ foto.descripcion }}">
+          <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}"
+               {% if foto.imagen_ancho %} width="{{ foto.imagen_ancho }}" height="{{ foto.imagen_alto }}"{% endif %}
+               loading="lazy">
+          <div class="gallery-overlay">
+            <i class="bi bi-zoom-in"></i>
+            {% if foto.titulo %}<span>{{ foto.titulo }}</span>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="{% url 'web:galeria' %}" class="btn btn-outline-nanai">Ver galería completa</a>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+
+{# ========== VIDEOS ========== #}
+{% elif sec.clave == 'videos' %}
+  {% if videos %}
+  <section id="videos" class="section-nanai {{ sec.fondo_class }}"
+           style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <span class="section-badge">Contenido</span>
+        <h2 class="section-title">{{ sec.titulo_custom|default:"Videos" }}</h2>
+        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Aprendé y conocenos a través de nuestros videos" }}</p>
+      </div>
+
+      <div class="row g-4">
+        {% for video in videos %}
+        <div class="{{ sec.videos_col }} col-md-6">
+          <div class="video-card">
+            {% if video.youtube_id %}
+            <div class="video-thumb"
+                 {% if video.miniatura_ancho and video.miniatura_alto %}style="--vt-ratio:{{ video.miniatura_ancho }}/{{ video.miniatura_alto }}"{% endif %}
+                 data-bs-toggle="modal" data-bs-target="#modalVideo" data-embed="{{ video.embed_url }}">
+              <img src="{{ video.thumbnail_url }}" alt="{{ video.titulo }}"
+                   {% if video.miniatura_ancho %} width="{{ video.miniatura_ancho }}" height="{{ video.miniatura_alto }}"{% endif %}
+                   loading="lazy">
+              <div class="video-play-btn"><i class="bi bi-play-circle-fill"></i></div>
+            </div>
+            {% elif video.archivo_video %}
+            <div class="video-thumb">
+              <video controls class="w-100 rounded">
+                <source src="{{ video.archivo_video.url }}">
+              </video>
+            </div>
+            {% endif %}
+            <div class="video-card-body">
+              <h5 class="video-title">{{ video.titulo }}</h5>
+              {% if video.descripcion %}<p class="video-desc">{{ video.descripcion }}</p>{% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="{% url 'web:videos' %}" class="btn btn-outline-nanai">Ver todos los videos</a>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+
+{# ========== RECURSOS ========== #}
+{% elif sec.clave == 'recursos' %}
+  {% if recursos %}
+  <section id="recursos" class="section-nanai {{ sec.fondo_class }}"
+           style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <span class="section-badge">Material gratuito</span>
+        <h2 class="section-title">{{ sec.titulo_custom|default:"Recursos descargables" }}</h2>
+        {% if sec.subtitulo_custom %}
+        <p class="section-subtitle">{{ sec.subtitulo_custom }}</p>
+        {% endif %}
+      </div>
+      <div class="row g-4 justify-content-center">
+        {% for recurso in recursos %}
+        <div class="{{ sec.recursos_col }} col-md-6">
+          <div class="recurso-card h-100">
+            <div class="recurso-icon"><i class="bi {{ recurso.icono }}"></i></div>
+            <div class="recurso-body">
+              <h5 class="recurso-title">{{ recurso.titulo }}</h5>
+              {% if recurso.gratuito %}<span class="badge-gratuito">Gratuito</span>{% endif %}
+              {% if recurso.descripcion %}<p class="recurso-desc">{{ recurso.descripcion }}</p>{% endif %}
+              {% if recurso.download_url %}
+              <a href="{{ recurso.download_url }}" target="_blank" class="btn-recurso">
+                <i class="bi bi-download me-1"></i> Descargar
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+
+{# ========== REDES SOCIALES ========== #}
+{% elif sec.clave == 'redes' %}
+  {% if redes %}
+  <section class="section-nanai {{ sec.fondo_class }}"
+           style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+    <div class="container text-center">
+      <h2 class="section-title mb-2">{{ sec.titulo_custom|default:"Seguinos en redes" }}</h2>
+      <p class="section-subtitle mb-4">{{ sec.subtitulo_custom|default:"Compartimos contenido y novedades todos los días" }}</p>
+      <div class="redes-big-icons">
+        {% for red in redes %}
+        <a href="{{ red.url }}" target="_blank" rel="noopener" class="social-big-icon" title="{{ red.get_plataforma_display }}">
+          <i class="bi {{ red.icono }}"></i>
+          <span>{{ red.get_plataforma_display }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+
+{# ========== CONTACTO ========== #}
+{% elif sec.clave == 'contacto' %}
+  <section id="contacto" class="section-nanai {{ sec.fondo_class }}"
+           style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <span class="section-badge">Escribinos</span>
+        <h2 class="section-title">{{ sec.titulo_custom|default:"Contacto" }}</h2>
+        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Estamos para ayudarte. Consultanos sin compromiso." }}</p>
+      </div>
+
+      <div class="row g-5 justify-content-center">
+        <div class="col-lg-5">
+          <div class="contact-info-card">
+            <h5 class="mb-4">Información de contacto</h5>
+            <ul class="contact-list">
+              {% if config.email_principal %}
+              <li>
+                <i class="bi bi-envelope-fill"></i>
+                <a href="mailto:{{ config.email_principal }}">{{ config.email_principal }}</a>
+              </li>
+              {% endif %}
+              {% if config.telefono %}
+              <li><i class="bi bi-telephone-fill"></i> {{ config.telefono }}</li>
+              {% endif %}
+              {% if config.direccion %}
+              <li><i class="bi bi-geo-alt-fill"></i> {{ config.direccion }}</li>
+              {% endif %}
+            </ul>
+            {% if config.google_maps_url %}
+            <a href="{{ config.google_maps_url }}" target="_blank" class="btn btn-nanai w-100 mt-3">
+              <i class="bi bi-map me-2"></i> Cómo llegar
+            </a>
+            {% endif %}
+            {% if redes %}
+            <div class="mt-4">
+              <p class="fw-semibold mb-2 small text-muted">Redes sociales</p>
+              {% for red in redes %}
+              <a href="{{ red.url }}" target="_blank" class="social-icon me-2" title="{{ red.get_plataforma_display }}">
+                <i class="bi {{ red.icono }}"></i>
+              </a>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="contact-form-card">
+            <h5 class="mb-4">Envianos un mensaje</h5>
+            <form method="post" action="{% url 'web:home' %}#contacto" novalidate>
+              {% csrf_token %}
+              {% for field in form %}
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div class="invalid-feedback d-block">{{ field.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+              <button type="submit" class="btn btn-nanai w-100 py-3">
+                <i class="bi bi-send me-2"></i> Enviar mensaje
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{# ========== SECCIÓN PERSONALIZADA ========== #}
+{% elif sec.clave == 'custom' %}
+
+  {# -- tipo: banner -- #}
+  {% if sec.contenido_tipo == 'banner' %}
+    {% if banners %}
+    <section class="hero-section">
+      <div id="customBanner{{ sec.pk }}" class="carousel slide carousel-fade"
+           {% if sec.banner_autoplay %}data-bs-ride="carousel"{% endif %}
+           data-bs-interval="{{ sec.banner_intervalo_ms }}">
+        <div class="carousel-inner">
+          {% for banner in banners %}
+          <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <div class="banner-bg"
+                 style="{% if sec.banner_altura %}--banner-h:{{ sec.banner_altura }}vh;{% endif %}background-image:url('{{ banner.imagen.url }}');"></div>
+            {% if sec.banner_overlay %}<div class="banner-overlay"></div>{% endif %}
+            <div class="carousel-caption-custom">
+              <div class="container">
+                <h2 class="banner-title animate-up">{{ banner.titulo }}</h2>
+                {% if banner.subtitulo %}
+                <p class="banner-subtitle animate-up delay-1">{{ banner.subtitulo }}</p>
+                {% endif %}
+                {% if banner.texto_boton and banner.url_boton %}
+                <a href="{{ banner.url_boton }}" class="btn-banner animate-up delay-2">{{ banner.texto_boton }}</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% if sec.banner_controles and banners|length > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#customBanner{{ sec.pk }}" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#customBanner{{ sec.pk }}" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+        {% endif %}
+        {% if sec.banner_indicadores and banners|length > 1 %}
+        <div class="carousel-indicators">
+          {% for banner in banners %}
+          <button type="button" data-bs-target="#customBanner{{ sec.pk }}" data-bs-slide-to="{{ forloop.counter0 }}"
+            {% if forloop.first %}class="active"{% endif %}></button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% if sec.titulo_custom or sec.subtitulo_custom %}
+      <div class="container text-center py-3">
+        {% if sec.titulo_custom %}<h2 class="section-title">{{ sec.titulo_custom }}</h2>{% endif %}
+        {% if sec.subtitulo_custom %}<p class="section-subtitle">{{ sec.subtitulo_custom }}</p>{% endif %}
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+  {# -- tipo: galeria -- #}
+  {% elif sec.contenido_tipo == 'galeria' %}
+    {% if fotos %}
+    <section class="section-nanai {{ sec.fondo_class }}"
+             style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+      <div class="container">
+        {% if sec.titulo_custom or sec.subtitulo_custom %}
+        <div class="section-header text-center mb-5">
+          {% if sec.titulo_custom %}<h2 class="section-title">{{ sec.titulo_custom }}</h2>{% endif %}
+          {% if sec.subtitulo_custom %}<p class="section-subtitle">{{ sec.subtitulo_custom }}</p>{% endif %}
+        </div>
+        {% endif %}
+        <div class="gallery-grid"
+             style="grid-template-columns:repeat(auto-fill,minmax({{ sec.galeria_tam_columna }}px,1fr));">
+          {% for foto in fotos %}
+          <div class="gallery-item"
+               {% if foto.imagen_ancho and foto.imagen_alto %}style="--gi-ratio:{{ foto.imagen_ancho }}/{{ foto.imagen_alto }}"{% endif %}
+               data-bs-toggle="modal" data-bs-target="#modalFoto"
+               data-img="{{ foto.imagen.url }}" data-titulo="{{ foto.titulo }}" data-desc="{{ foto.descripcion }}">
+            <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}"
+                 {% if foto.imagen_ancho %} width="{{ foto.imagen_ancho }}" height="{{ foto.imagen_alto }}"{% endif %}
+                 loading="lazy">
+            <div class="gallery-overlay">
+              <i class="bi bi-zoom-in"></i>
+              {% if foto.titulo %}<span>{{ foto.titulo }}</span>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+  {# -- tipo: texto (default) -- #}
+  {% else %}
+    <section class="section-nanai {{ sec.fondo_class }}"
+             style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
+      <div class="container">
+        {% if sec.titulo_custom or sec.subtitulo_custom %}
+        <div class="section-header text-center mb-5">
+          {% if sec.titulo_custom %}<h2 class="section-title">{{ sec.titulo_custom }}</h2>{% endif %}
+          {% if sec.subtitulo_custom %}<p class="section-subtitle">{{ sec.subtitulo_custom }}</p>{% endif %}
+        </div>
+        {% endif %}
+        {% if sec.contenido %}
+        <div class="custom-section-content mx-auto" style="max-width:760px;">
+          {{ sec.contenido|safe }}
+        </div>
+        {% endif %}
+        {% if sec.boton_texto and sec.boton_url %}
+        <div class="text-center mt-4">
+          <a href="{{ sec.boton_url }}" class="btn btn-nanai px-5 py-3">{{ sec.boton_texto }}</a>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+{% endif %}
+{% endfor %}
+
+
+<!-- ── Modales (fuera del loop) ── -->
+
+<!-- Modal galería -->
+<div class="modal fade" id="modalFoto" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark border-0">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title text-white" id="modalFotoTitulo"></h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center p-2">
+        <img id="modalFotoImg" src="" alt="" class="img-fluid rounded">
+        <p id="modalFotoDesc" class="text-light mt-2 small"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal video -->
+<div class="modal fade" id="modalVideo" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark border-0">
+      <div class="modal-header border-0 pb-0">
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="ratio ratio-16x9">
+          <iframe id="modalVideoFrame" src="" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Modal galería
+document.querySelectorAll('.gallery-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.getElementById('modalFotoImg').src = item.dataset.img;
+    document.getElementById('modalFotoTitulo').textContent = item.dataset.titulo || '';
+    document.getElementById('modalFotoDesc').textContent = item.dataset.desc || '';
+  });
+});
+
+// Modal video
+const modalVideo = document.getElementById('modalVideo');
+if (modalVideo) {
+  modalVideo.addEventListener('show.bs.modal', e => {
+    const embed = e.relatedTarget.dataset.embed;
+    document.getElementById('modalVideoFrame').src = embed + '?autoplay=1';
+  });
+  modalVideo.addEventListener('hide.bs.modal', () => {
+    document.getElementById('modalVideoFrame').src = '';
+  });
+}
+</script>
+{% endblock %}

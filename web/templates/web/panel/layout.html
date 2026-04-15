@@ -1,0 +1,379 @@
+{% extends 'web/panel/base_panel.html' %}
+{% load static %}
+
+{% block title %}Diseño de la página{% endblock %}
+{% block page_title %}Diseño de la página principal{% endblock %}
+{% block nav_layout %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+.layout-list { list-style: none; padding: 0; margin: 0; }
+
+.layout-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #fff;
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  margin-bottom: .75rem;
+  box-shadow: 0 2px 12px rgba(113,73,74,.07);
+  border-left: 4px solid var(--light);
+  transition: box-shadow .22s, opacity .22s;
+  cursor: grab;
+}
+.layout-item:active { cursor: grabbing; }
+.layout-item.oculta {
+  opacity: .55;
+  border-left-color: #dee2e6;
+}
+.layout-item.sortable-ghost {
+  opacity: .35;
+  background: var(--pastel);
+}
+.layout-item.sortable-chosen { box-shadow: 0 8px 28px rgba(113,73,74,.18); }
+
+.layout-drag {
+  color: #ccc;
+  font-size: 1.4rem;
+  cursor: grab;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.layout-item:hover .layout-drag { color: var(--light); }
+
+.layout-icon {
+  width: 44px; height: 44px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--rose), var(--hot));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(113,73,74,.22);
+}
+.layout-item.oculta .layout-icon {
+  background: linear-gradient(135deg, #adb5bd, #ced4da);
+  box-shadow: none;
+}
+
+.layout-info { flex: 1; min-width: 0; }
+.layout-nombre {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700; font-size: 1rem;
+  color: var(--rose);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.layout-item.oculta .layout-nombre { color: #adb5bd; }
+.layout-desc {
+  font-size: .8rem; color: #868e96;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.layout-orden-badge {
+  font-size: .75rem; font-weight: 800;
+  color: var(--muted);
+  background: var(--pastel);
+  border-radius: 20px;
+  padding: .18rem .65rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.layout-item.oculta .layout-orden-badge { background: #f1f3f5; color: #adb5bd; }
+
+.layout-actions {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-shrink: 0;
+}
+
+/* Toggle switch */
+.toggle-switch {
+  position: relative;
+  width: 44px; height: 24px;
+  flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: #dee2e6;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background .22s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform .22s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.15);
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--hot); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Botón configurar */
+.btn-configurar {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .38rem .9rem;
+  font-size: .82rem;
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+  color: var(--rose);
+  background: var(--pastel);
+  border: 1.5px solid var(--light);
+  border-radius: 25px;
+  text-decoration: none;
+  transition: all .22s;
+  white-space: nowrap;
+}
+.btn-configurar:hover {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: #fff;
+}
+
+/* Toast de guardado */
+.save-toast {
+  position: fixed; bottom: 1.5rem; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #212529; color: #fff;
+  border-radius: 30px;
+  padding: .65rem 1.5rem;
+  font-size: .88rem; font-weight: 600;
+  box-shadow: 0 6px 22px rgba(0,0,0,.22);
+  transition: transform .3s ease;
+  z-index: 9999;
+  white-space: nowrap;
+}
+.save-toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Botón eliminar sección custom */
+.btn-eliminar-custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  background: #fff0f0;
+  border: 1.5px solid #ffcdd2;
+  border-radius: 8px;
+  color: #e53935;
+  cursor: pointer;
+  transition: all .2s;
+  flex-shrink: 0;
+}
+.btn-eliminar-custom:hover { background: #e53935; color: #fff; border-color: #e53935; }
+
+@media (max-width: 576px) {
+  .layout-item { flex-wrap: wrap; }
+  .layout-desc { display: none; }
+  .layout-orden-badge { display: none; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="panel-breadcrumb">
+  <a href="{% url 'web:panel' %}">Inicio</a>
+  <i class="bi bi-chevron-right"></i> Diseño de la página
+</div>
+
+<!-- Instrucciones -->
+<div class="panel-card mb-4">
+  <div class="panel-card-body" style="padding:.9rem 1.2rem;">
+    <div class="d-flex align-items-center gap-3">
+      <i class="bi bi-info-circle-fill" style="font-size:1.4rem;color:var(--hot);flex-shrink:0;"></i>
+      <p class="mb-0" style="font-size:.88rem;color:#495057;">
+        <strong>Arrastrá</strong> las secciones para cambiar su orden en la página. Usá el
+        <strong>toggle</strong> para mostrar u ocultar cada sección. Hacé clic en
+        <strong>Configurar</strong> para ajustar los detalles de cada una.
+      </p>
+    </div>
+  </div>
+</div>
+
+{% csrf_token %}
+
+<!-- Lista drag-drop -->
+<ul class="layout-list" id="layoutList">
+  {% for sec in secciones %}
+  <li class="layout-item {% if not sec.visible %}oculta{% endif %}" data-id="{{ sec.pk }}">
+
+    <span class="layout-drag"><i class="bi bi-grip-vertical"></i></span>
+
+    <div class="layout-icon"><i class="bi {{ sec.icono }}"></i></div>
+
+    <div class="layout-info">
+      <div class="layout-nombre">{{ sec }}</div>
+      <div class="layout-desc">{{ sec.descripcion }}</div>
+    </div>
+
+    <span class="layout-orden-badge orden-label">
+      {% if sec.visible %}Posición {{ forloop.counter }}{% else %}Oculta{% endif %}
+    </span>
+
+    <div class="layout-actions">
+      <label class="toggle-switch" title="{% if sec.visible %}Ocultar sección{% else %}Mostrar sección{% endif %}">
+        <input type="checkbox" class="toggle-visible"
+               data-pk="{{ sec.pk }}"
+               {% if sec.visible %}checked{% endif %}>
+        <span class="toggle-slider"></span>
+      </label>
+
+      <a href="{% url 'web:panel_layout_editar' sec.pk %}" class="btn-configurar">
+        <i class="bi bi-sliders"></i>
+        <span class="d-none d-md-inline">Configurar</span>
+      </a>
+
+      {% if sec.tipo == 'custom' %}
+      <button type="button" class="btn-eliminar-custom"
+              data-pk="{{ sec.pk }}" data-nombre="{{ sec }}"
+              title="Eliminar sección personalizada">
+        <i class="bi bi-trash3"></i>
+      </button>
+      {% endif %}
+    </div>
+
+  </li>
+  {% endfor %}
+</ul>
+
+<!-- Nueva sección personalizada -->
+<div class="mt-3 mb-1">
+  <a href="{% url 'web:panel_layout_nuevo' %}" class="btn-panel">
+    <i class="bi bi-plus-lg me-1"></i> Nueva sección personalizada
+  </a>
+</div>
+
+<!-- Ver sitio -->
+<div class="mt-3 text-center">
+  <a href="{% url 'web:home' %}" target="_blank" class="btn-panel-outline">
+    <i class="bi bi-box-arrow-up-right me-1"></i> Ver cómo quedó el sitio
+  </a>
+</div>
+
+<!-- Modal confirmación eliminar sección custom -->
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content" style="border-radius:14px;overflow:hidden;">
+      <div class="modal-body text-center p-4">
+        <div style="font-size:2rem;margin-bottom:.5rem;">🗑️</div>
+        <p class="fw-bold mb-1">¿Eliminar esta sección?</p>
+        <p class="text-muted mb-3" style="font-size:.85rem;" id="modalEliminarNombre"></p>
+        <form method="post" id="formEliminar">
+          {% csrf_token %}
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn-panel-outline" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn-panel" style="background:#dc3545;border-color:#dc3545;">Eliminar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast feedback -->
+<div class="save-toast" id="saveToast"></div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+/* ── Toast helper ── */
+function showToast(msg, ok) {
+  const t = document.getElementById('saveToast');
+  t.textContent = ok ? '✓ ' + msg : '✗ ' + msg;
+  t.style.background = ok ? '#212529' : '#dc3545';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ── Recalcular etiquetas de posición ── */
+function refreshOrdenLabels() {
+  const items = document.querySelectorAll('#layoutList .layout-item');
+  let posicion = 1;
+  items.forEach(item => {
+    const badge = item.querySelector('.orden-label');
+    const esVisible = item.querySelector('.toggle-visible').checked;
+    if (esVisible) {
+      badge.textContent = 'Posición ' + posicion;
+      posicion++;
+    } else {
+      badge.textContent = 'Oculta';
+    }
+  });
+}
+
+/* ── Sortable drag-drop ── */
+Sortable.create(document.getElementById('layoutList'), {
+  handle: '.layout-drag',
+  animation: 180,
+  ghostClass: 'sortable-ghost',
+  chosenClass: 'sortable-chosen',
+  onEnd: function () {
+    const ids = [...document.querySelectorAll('#layoutList .layout-item')]
+      .map(el => el.dataset.id);
+
+    fetch('{% url "web:panel_layout_orden" %}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+      body: JSON.stringify({ orden: ids }),
+    })
+    .then(r => r.json())
+    .then(data => {
+      showToast(data.ok ? 'Orden guardado' : 'Error al guardar', data.ok);
+      refreshOrdenLabels();
+    })
+    .catch(() => showToast('Error de conexión', false));
+  }
+});
+
+/* ── Eliminar sección personalizada ── */
+const modalEliminar = new bootstrap.Modal(document.getElementById('modalEliminar'));
+document.querySelectorAll('.btn-eliminar-custom').forEach(btn => {
+  btn.addEventListener('click', function () {
+    const pk     = this.dataset.pk;
+    const nombre = this.dataset.nombre;
+    document.getElementById('modalEliminarNombre').textContent = '"' + nombre + '"';
+    document.getElementById('formEliminar').action = '/panel/layout/' + pk + '/eliminar/';
+    modalEliminar.show();
+  });
+});
+
+/* ── Toggle visibilidad ── */
+document.querySelectorAll('.toggle-visible').forEach(toggle => {
+  toggle.addEventListener('change', function () {
+    const pk  = this.dataset.pk;
+    const item = this.closest('.layout-item');
+
+    fetch(`/panel/layout/${pk}/toggle/`, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken },
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        item.classList.toggle('oculta', !data.visible);
+        showToast(data.visible ? 'Sección visible' : 'Sección oculta', true);
+        refreshOrdenLabels();
+      } else {
+        this.checked = !this.checked; // revertir si falló
+        showToast('Error', false);
+      }
+    })
+    .catch(() => {
+      this.checked = !this.checked;
+      showToast('Error de conexión', false);
+    });
+  });
+});
+</script>
+{% endblock %}

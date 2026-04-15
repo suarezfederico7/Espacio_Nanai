@@ -1,0 +1,212 @@
+{% extends 'web/panel/base_panel.html' %}
+
+{% block title %}Configuración de correo{% endblock %}
+{% block page_title %}Configuración de correo{% endblock %}
+{% block nav_correo %}active{% endblock %}
+
+{% block content %}
+<div class="panel-breadcrumb">
+  <a href="{% url 'web:panel' %}">Inicio</a>
+  <i class="bi bi-chevron-right"></i>
+  <span>Correo electrónico</span>
+</div>
+
+<div class="row g-4" style="max-width:900px;">
+
+  <!-- Tarjeta estado actual -->
+  <div class="col-12">
+    {% if config.esta_configurado %}
+    <div class="email-status-bar email-status-ok">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      <strong>Correo activo</strong> — enviando desde
+      <strong>{{ config.email_host_user }}</strong> vía {{ config.email_host }}:{{ config.email_port }}
+      <button type="button" id="btnProbar" class="btn-panel ms-auto" style="padding:.3rem 1rem;font-size:.82rem;">
+        <i class="bi bi-send me-1"></i>Enviar correo de prueba
+      </button>
+    </div>
+    {% else %}
+    <div class="email-status-bar email-status-warn">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>Correo no configurado.</strong>
+      Completá los datos y activá el envío para poder recibir notificaciones y responder mensajes.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Formulario de configuración -->
+  <div class="col-12">
+    <div class="panel-card">
+      <div class="panel-card-header">
+        <h5 class="panel-card-title"><i class="bi bi-gear me-2"></i>Configuración SMTP</h5>
+      </div>
+      <div class="panel-card-body">
+        <form method="post" class="panel-form">
+          {% csrf_token %}
+
+          <div class="row g-4">
+
+            <div class="col-md-8">
+              <label class="form-label">{{ form.email_host.label }}</label>
+              {{ form.email_host }}
+              {% if form.email_host.help_text %}<small class="text-muted d-block mt-1">{{ form.email_host.help_text }}</small>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">{{ form.email_port.label }}</label>
+              {{ form.email_port }}
+              {% if form.email_port.help_text %}<small class="text-muted d-block mt-1">{{ form.email_port.help_text }}</small>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">{{ form.email_host_user.label }} <span class="text-danger ms-1">*</span></label>
+              {{ form.email_host_user }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">{{ form.email_host_password.label }}</label>
+              <div class="input-group">
+                {{ form.email_host_password }}
+                <button type="button" class="btn btn-outline-secondary" id="btnTogglePass" tabindex="-1" title="Ver / ocultar contraseña">
+                  <i class="bi bi-eye" id="iconTogglePass"></i>
+                </button>
+              </div>
+              {% if form.email_host_password.help_text %}<small class="text-muted d-block mt-1">{{ form.email_host_password.help_text }}</small>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">{{ form.nombre_remitente.label }}</label>
+              {{ form.nombre_remitente }}
+            </div>
+
+            <div class="col-12">
+              <div class="email-cipher-group">
+                <div class="form-check form-switch me-4">
+                  {{ form.use_tls }}
+                  <label class="form-check-label" for="{{ form.use_tls.id_for_label }}">
+                    {{ form.use_tls.label }}
+                    <small class="text-muted ms-1">(puerto 587)</small>
+                  </label>
+                </div>
+                <div class="form-check form-switch">
+                  {{ form.use_ssl }}
+                  <label class="form-check-label" for="{{ form.use_ssl.id_for_label }}">
+                    {{ form.use_ssl.label }}
+                    <small class="text-muted ms-1">(puerto 465)</small>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="form-check form-switch">
+                {{ form.activo }}
+                <label class="form-check-label fw-bold" for="{{ form.activo.id_for_label }}">
+                  {{ form.activo.label }}
+                </label>
+              </div>
+              {% if form.activo.help_text %}<small class="text-muted d-block mt-1">{{ form.activo.help_text }}</small>{% endif %}
+            </div>
+
+            {% for field in form %}
+              {% if field.errors %}
+              <div class="col-12">
+                <div class="text-danger" style="font-size:.85rem;"><strong>{{ field.label }}:</strong> {{ field.errors|join:", " }}</div>
+              </div>
+              {% endif %}
+            {% endfor %}
+
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn-panel">
+              <i class="bi bi-check-lg me-1"></i>Guardar configuración
+            </button>
+            <a href="{% url 'web:panel' %}" class="btn-panel-outline">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guía Gmail -->
+  <div class="col-12">
+    <div class="panel-card">
+      <div class="panel-card-header">
+        <h5 class="panel-card-title"><i class="bi bi-question-circle me-2"></i>¿Cómo configurar Gmail?</h5>
+      </div>
+      <div class="panel-card-body">
+        <ol class="email-guide-list">
+          <li>Ingresá a <strong>myaccount.google.com</strong> con la cuenta que vas a usar.</li>
+          <li>Andá a <strong>Seguridad → Verificación en dos pasos</strong> y activala si no está activa.</li>
+          <li>Dentro de Verificación en dos pasos, buscá <strong>Contraseñas de aplicación</strong>.</li>
+          <li>Creá una nueva clave de aplicación (nombre: "Espacio Nanai" o similar).</li>
+          <li>Copiá la clave de 16 caracteres que genera Google y pegala en el campo <em>Contraseña</em> de arriba.</li>
+          <li>Configuración: servidor <code>smtp.gmail.com</code>, puerto <code>587</code>, TLS activado.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast de prueba -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+  <div id="toastPrueba" class="toast align-items-center border-0" role="alert" aria-live="assertive">
+    <div class="d-flex">
+      <div class="toast-body" id="toastPruebaBody"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* ── Ver/ocultar contraseña ── */
+const passInput   = document.getElementById('{{ form.email_host_password.id_for_label }}');
+const btnToggle   = document.getElementById('btnTogglePass');
+const iconToggle  = document.getElementById('iconTogglePass');
+if (btnToggle && passInput) {
+  btnToggle.addEventListener('click', function () {
+    const isPass = passInput.type === 'password';
+    passInput.type = isPass ? 'text' : 'password';
+    iconToggle.className = isPass ? 'bi bi-eye-slash' : 'bi bi-eye';
+  });
+}
+
+/* ── Probar configuración ── */
+const btnProbar = document.getElementById('btnProbar');
+if (btnProbar) {
+  btnProbar.addEventListener('click', function () {
+    btnProbar.disabled = true;
+    btnProbar.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Enviando…';
+
+    fetch('{% url "web:panel_correo_probar" %}', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' },
+    })
+    .then(r => r.json())
+    .then(data => {
+      const toast = document.getElementById('toastPrueba');
+      const body  = document.getElementById('toastPruebaBody');
+      if (data.ok) {
+        toast.classList.remove('bg-danger');
+        toast.classList.add('bg-success', 'text-white');
+        body.textContent = '✓ Correo de prueba enviado a ' + data.destinatario;
+      } else {
+        toast.classList.remove('bg-success');
+        toast.classList.add('bg-danger', 'text-white');
+        body.textContent = '✗ Error: ' + data.error;
+      }
+      new bootstrap.Toast(toast, { delay: 6000 }).show();
+    })
+    .catch(() => {
+      alert('No se pudo conectar. Verificá que el servidor esté corriendo.');
+    })
+    .finally(() => {
+      btnProbar.disabled = false;
+      btnProbar.innerHTML = '<i class="bi bi-send me-1"></i>Enviar correo de prueba';
+    });
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Nosotros — {{ config.nombre_sitio }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Nuestro equipo</h1>
+    <p class="page-hero-subtitle">Profesionales comprometidas con tu bienestar</p>
+  </div>
+</section>
+
+<section class="section-nanai">
+  <div class="container">
+
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-8 text-center">
+        <p class="lead text-muted">
+          {{ config.tagline }}
+        </p>
+        <p class="text-muted mt-3">
+          Nuestras consultas son en el <strong>Barrio de Flores, CABA</strong>.
+          Te esperamos en un espacio cálido, tranquilo y pensado para vos.
+        </p>
+      </div>
+    </div>
+
+    {% if profesionales %}
+    <div class="row g-4 justify-content-center">
+      {% for prof in profesionales %}
+      <div class="col-lg-4 col-md-6">
+        <div class="team-detail-card">
+          {% if prof.foto %}
+          <img src="{{ prof.foto.url }}" alt="{{ prof.nombre }}" class="team-detail-photo"{% if prof.foto_ancho and prof.foto_alto %} width="{{ prof.foto_ancho }}" height="{{ prof.foto_alto }}" style="--tp-h:auto;--tp-ratio:{{ prof.foto_ancho }}/{{ prof.foto_alto }};"{% endif %}>
+          {% else %}
+          <div class="team-detail-placeholder"><i class="bi bi-person-circle"></i></div>
+          {% endif %}
+          <div class="team-detail-body">
+            <h4 class="team-detail-name">{{ prof.nombre }}</h4>
+            <p class="team-detail-role">{{ prof.titulo_profesional }}</p>
+            {% if prof.biografia %}
+            <p class="team-detail-bio">{{ prof.biografia }}</p>
+            {% endif %}
+            <div class="team-detail-links mt-3">
+              {% if prof.email %}
+              <a href="mailto:{{ prof.email }}" class="social-icon" title="Email">
+                <i class="bi bi-envelope"></i>
+              </a>
+              {% endif %}
+              {% if prof.instagram %}
+              <a href="{{ prof.instagram }}" target="_blank" class="social-icon" title="Instagram">
+                <i class="bi bi-instagram"></i>
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-people"></i>
+      <p>Próximamente presentaremos al equipo.</p>
+    </div>
+    {% endif %}
+
+    <div class="text-center mt-5">
+      <a href="{% url 'web:contacto' %}" class="btn btn-nanai px-5">
+        <i class="bi bi-chat-heart me-2"></i> Escribinos
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

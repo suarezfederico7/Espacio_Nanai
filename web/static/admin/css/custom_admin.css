@@ -1,0 +1,44 @@
+/* Admin personalizado — Espacio Nanai */
+:root {
+  --nanai-rose:   #71494A;
+  --nanai-hot:    #F5918F;
+  --nanai-light:  #BF9F9F;
+  --nanai-pastel: #FADCD6;
+}
+
+#header {
+  background: linear-gradient(135deg, var(--nanai-rose), var(--nanai-hot)) !important;
+  color: #fff !important;
+}
+
+#branding h1, #branding h1 a { color: #fff !important; }
+
+.module h2, .module caption, .inline-group h2 {
+  background: var(--nanai-rose) !important;
+  color: #fff !important;
+}
+
+a:link, a:visited { color: var(--nanai-rose) !important; }
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+  background: linear-gradient(135deg, var(--nanai-rose), var(--nanai-hot)) !important;
+  border-color: var(--nanai-rose) !important;
+  color: #fff !important;
+}
+
+.button:hover, input[type=submit]:hover {
+  background: var(--nanai-hot) !important;
+}
+
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited {
+  color: var(--nanai-light) !important;
+}
+
+div.breadcrumbs {
+  background: linear-gradient(135deg, var(--nanai-rose), var(--nanai-hot)) !important;
+}
+
+.object-tools a:link, .object-tools a:visited {
+  background: var(--nanai-hot) !important;
+}

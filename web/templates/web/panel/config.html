@@ -1,0 +1,93 @@
+{% extends 'web/panel/base_panel.html' %}
+
+{% block title %}Configuración del sitio{% endblock %}
+{% block page_title %}Configuración del sitio{% endblock %}
+{% block nav_config %}active{% endblock %}
+
+{% block content %}
+<div class="panel-breadcrumb">
+  <a href="{% url 'web:panel' %}">Inicio</a>
+  <i class="bi bi-chevron-right"></i>
+  <span>Configuración</span>
+</div>
+
+<div class="panel-card">
+  <div class="panel-card-header">
+    <h5 class="panel-card-title">Configuración general del sitio</h5>
+  </div>
+  <div class="panel-card-body">
+    <form method="post" enctype="multipart/form-data" class="panel-form">
+      {% csrf_token %}
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <label class="form-label">Nombre del sitio</label>
+          {{ form.nombre_sitio }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email principal</label>
+          {{ form.email_principal }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Tagline / Frase principal</label>
+          {{ form.tagline }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Teléfono</label>
+          {{ form.telefono }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Dirección</label>
+          {{ form.direccion }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">URL Google Maps</label>
+          {{ form.google_maps_url }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label d-block mb-1">Logo del sitio</label>
+          {% if config.logo %}
+          <div class="mb-2">
+            <img src="{{ config.logo.url }}" alt="Logo actual" style="height:55px;border-radius:8px;border:2px solid #e9ecef;">
+            <small class="d-block text-muted mt-1">Logo actual — subí uno nuevo para reemplazarlo</small>
+          </div>
+          {% endif %}
+          {{ form.logo }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label d-block mb-1">Favicon</label>
+          {% if config.favicon %}
+          <div class="mb-2">
+            <img src="{{ config.favicon.url }}" alt="Favicon actual" style="height:32px;border-radius:4px;border:2px solid #e9ecef;">
+          </div>
+          {% endif %}
+          {{ form.favicon }}
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            {{ form.solo_particular }}
+            <label class="form-check-label fw-bold" for="{{ form.solo_particular.id_for_label }}">
+              Solo atención particular
+            </label>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Texto del aviso "solo particular"</label>
+          {{ form.texto_solo_particular }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Descripción SEO (meta description)</label>
+          {{ form.meta_descripcion }}
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn-panel">
+          <i class="bi bi-check-lg me-1"></i> Guardar cambios
+        </button>
+        <a href="{% url 'web:panel' %}" class="btn-panel-outline">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

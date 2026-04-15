@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ config.nombre_sitio }}{% endblock %}</title>
+  <meta name="description" content="{{ config.meta_descripcion }}">
+
+  {% if config.favicon %}
+  <link rel="icon" type="image/png" href="{{ config.favicon.url }}">
+  {% endif %}
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Google Fonts (dinámico según configuración) -->
+  {% if estilo.google_fonts_url %}
+  <link href="{{ estilo.google_fonts_url }}" rel="stylesheet">
+  {% else %}
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+  {% endif %}
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="{% static 'web/css/style.css' %}">
+  <!-- Estilos visuales dinámicos -->
+  <style>
+    :root {
+      --font-head: {{ estilo.css_font_titulo }};
+      --font-body: {{ estilo.css_font_cuerpo }};
+    }
+    html { font-size: {{ estilo.css_tamano_base }}; }
+    h1,h2,h3,h4,h5,h6,
+    .section-title,.hero-title,.banner-title,
+    .service-card-title,.footer-brand-name,
+    .navbar-brand { font-family: {{ estilo.css_font_titulo }} !important; }
+    body,p,.nav-link,input,select,textarea,
+    .btn,.footer-tagline,.footer-links a { font-family: {{ estilo.css_font_cuerpo }}; }
+    .navbar-logo { height: {{ estilo.header_logo_alto }}px !important; width: auto; }
+    .footer-logo { height: {{ estilo.header_logo_alto }}px !important; width: auto; }
+    {% if estilo.header_fondo == 'transparente' %}
+    .navbar-nanai { background: transparent !important; border-bottom-color: transparent !important; }
+    {% elif estilo.header_fondo == 'suave' %}
+    .navbar-nanai { background: var(--pastel) !important; }
+    {% elif estilo.header_fondo == 'oscuro' %}
+    .navbar-nanai { background: var(--rose) !important; border-bottom-color: var(--rose) !important; }
+    .navbar-nanai .nav-link { color: rgba(255,255,255,.85) !important; }
+    .navbar-nanai .nav-link:hover { color: #fff !important; background: rgba(255,255,255,.12) !important; }
+    {% endif %}
+    {% if estilo.footer_fondo == 'rose' %}
+    .footer-nanai { background: var(--rose) !important; }
+    .footer-heading,.footer-copy { color: rgba(255,255,255,.9) !important; }
+    .footer-links a,.footer-tagline { color: rgba(255,255,255,.75) !important; }
+    .footer-divider { border-color: rgba(255,255,255,.15) !important; }
+    {% elif estilo.footer_fondo == 'blanco' %}
+    .footer-nanai { background: #fff !important; }
+    .footer-heading { color: var(--rose) !important; }
+    .footer-divider { border-color: var(--light) !important; }
+    {% endif %}
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-nanai sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'web:home' %}">
+      {% if config.logo %}
+        <img src="{{ config.logo.url }}" alt="{{ config.nombre_sitio }}" class="navbar-logo">
+      {% else %}
+        <img src="{% static 'web/images/logo_nanai.svg' %}" alt="{{ config.nombre_sitio }}" class="navbar-logo">
+      {% endif %}
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarMain">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="{% url 'web:home' %}">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'web:servicios' %}">Servicios</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'web:nosotros' %}">Nosotros</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'web:galeria' %}">Galería</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'web:videos' %}">Videos</a></li>
+        <li class="nav-item"><a class="nav-link btn-nav-contact ms-2" href="{% url 'web:contacto' %}">Contacto</a></li>
+        {% if user.is_authenticated %}
+        <li class="nav-item ms-1">
+          <a class="nav-link btn-nav-panel" href="{% url 'web:panel' %}">
+            <i class="bi bi-grid-3x3-gap me-1"></i>Panel
+          </a>
+        </li>
+        {% else %}
+        <li class="nav-item ms-1">
+          <a class="nav-link btn-nav-login" href="{% url 'web:login' %}">
+            <i class="bi bi-person-circle me-1"></i>Ingresar
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ALERTAS -->
+{% if messages %}
+<div class="container mt-3">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- CONTENIDO PRINCIPAL -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="footer-nanai pt-5 pb-3 mt-5">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- Columna marca -->
+      <div class="col-lg-4 col-md-6">
+        {% if config.logo %}
+          <img src="{{ config.logo.url }}" alt="{{ config.nombre_sitio }}" class="footer-logo mb-3">
+        {% else %}
+          <img src="{% static 'web/images/logo_nanai.svg' %}" alt="{{ config.nombre_sitio }}" class="footer-logo mb-3">
+        {% endif %}
+        <p class="footer-tagline">{{ config.tagline }}</p>
+        {% if config.solo_particular %}
+        <div class="particular-badge mt-3">
+          <i class="bi bi-info-circle me-1"></i> {{ config.texto_solo_particular }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Columna navegación -->
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="footer-heading">Navegación</h6>
+        <ul class="footer-links">
+          <li><a href="{% url 'web:home' %}">Inicio</a></li>
+          <li><a href="{% url 'web:servicios' %}">Servicios</a></li>
+          <li><a href="{% url 'web:nosotros' %}">Nosotros</a></li>
+          <li><a href="{% url 'web:galeria' %}">Galería</a></li>
+          <li><a href="{% url 'web:videos' %}">Videos</a></li>
+          <li><a href="{% url 'web:contacto' %}">Contacto</a></li>
+        </ul>
+      </div>
+
+      <!-- Columna contacto -->
+      <div class="col-lg-3 col-md-6 col-6">
+        <h6 class="footer-heading">Contacto</h6>
+        <ul class="footer-links">
+          {% if config.email_principal %}
+          <li><i class="bi bi-envelope me-2"></i><a href="mailto:{{ config.email_principal }}">{{ config.email_principal }}</a></li>
+          {% endif %}
+          {% if config.telefono %}
+          <li><i class="bi bi-telephone me-2"></i>{{ config.telefono }}</li>
+          {% endif %}
+          {% if config.direccion %}
+          <li><i class="bi bi-geo-alt me-2"></i>{{ config.direccion }}</li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <!-- Columna redes -->
+      <div class="col-lg-3 col-md-6">
+        <h6 class="footer-heading">Seguinos</h6>
+        <div class="footer-social">
+          {% for red in redes %}
+          <a href="{{ red.url }}" target="_blank" rel="noopener" class="social-icon" title="{{ red.get_plataforma_display }}">
+            <i class="bi {{ red.icono }}"></i>
+          </a>
+          {% endfor %}
+        </div>
+        {% if config.google_maps_url %}
+        <a href="{{ config.google_maps_url }}" target="_blank" class="btn-ubicacion mt-3">
+          <i class="bi bi-map me-1"></i> Ver ubicación
+        </a>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <hr class="footer-divider mt-4">
+    <p class="footer-copy text-center mb-0">
+      &copy; {% now "Y" %} {{ config.nombre_sitio }}. Todos los derechos reservados.
+    </p>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Script propio -->
+<script src="{% static 'web/js/main.js' %}"></script>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
