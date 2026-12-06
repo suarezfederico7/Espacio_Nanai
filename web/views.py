@@ -4,6 +4,8 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMessage
 from django.http import JsonResponse
+from django.utils.http import url_has_allowed_host_and_scheme
+from .security import limite_superado
 from .models import (
     SiteConfig, Banner, Servicio, Profesional,
     Foto, Video, Recurso, RedSocial, MensajeContacto, EmailConfig, SeccionHome, EstiloSitio
@@ -72,20 +74,38 @@ def _enviar_notificacion_contacto(msg_obj):
         pass  # Nunca interrumpir el guardado del mensaje por fallo de email
 
 
+# Máximo de mensajes de contacto por IP en una hora (anti-spam)
+CONTACTO_MAX_POR_HORA = 3
+
+
+def _procesar_contacto(request, url_retorno):
+    """Valida y guarda el formulario de contacto. Devuelve (form, respuesta_o_None)."""
+    if request.method != 'POST':
+        return ContactoForm(), None
+    if limite_superado(request, 'contacto', CONTACTO_MAX_POR_HORA, 3600):
+        messages.error(request, 'Recibimos varios mensajes tuyos en poco tiempo. Probá de nuevo en un rato.')
+        return ContactoForm(), redirect(url_retorno)
+    form = ContactoForm(request.POST)
+    if form.is_valid():
+        msg_obj = form.save()
+        _enviar_notificacion_contacto(msg_obj)
+        messages.success(request, '¡Gracias! Tu mensaje fue enviado. Te responderemos pronto.')
+        return form, redirect(url_retorno)
+    if form.has_error('sitio_web'):
+        # Bot detectado: responder como si nada para no darle pistas
+        messages.success(request, '¡Gracias! Tu mensaje fue enviado. Te responderemos pronto.')
+        return ContactoForm(), redirect(url_retorno)
+    return form, None
+
+
 # ─────────────────────────────────────────────
 # Vistas públicas
 # ─────────────────────────────────────────────
 
 def home(request):
-    if request.method == 'POST':
-        form = ContactoForm(request.POST)
-        if form.is_valid():
-            msg_obj = form.save()
-            _enviar_notificacion_contacto(msg_obj)
-            messages.success(request, '¡Gracias! Tu mensaje fue enviado. Te responderemos pronto.')
-            return redirect('web:home')
-    else:
-        form = ContactoForm()
+    form, respuesta = _procesar_contacto(request, 'web:home')
+    if respuesta:
+        return respuesta
 
     secciones = SeccionHome.get_visibles()
     sec_map   = {s.clave: s for s in secciones}
@@ -155,15 +175,9 @@ def nosotros(request):
 
 
 def contacto(request):
-    if request.method == 'POST':
-        form = ContactoForm(request.POST)
-        if form.is_valid():
-            msg_obj = form.save()
-            _enviar_notificacion_contacto(msg_obj)
-            messages.success(request, '¡Gracias! Tu mensaje fue enviado. Te responderemos pronto.')
-            return redirect('web:contacto')
-    else:
-        form = ContactoForm()
+    form, respuesta = _procesar_contacto(request, 'web:contacto')
+    if respuesta:
+        return respuesta
     ctx = _ctx_base()
     ctx.update({'form': form})
     return render(request, 'web/contacto.html', ctx)
@@ -184,7 +198,12 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            next_url = request.POST.get('next') or request.GET.get('next') or 'web:panel'
+            next_url = request.POST.get('next') or request.GET.get('next')
+            # Solo redirigir a direcciones de este mismo sitio (evita redirección abierta)
+            if not next_url or not url_has_allowed_host_and_scheme(
+                next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+            ):
+                next_url = 'web:panel'
             return redirect(next_url)
         form_errors = True
 

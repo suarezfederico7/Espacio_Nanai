@@ -59,6 +59,13 @@
         <p class="login-subtitle">Ingresá tus datos para continuar</p>
       </div>
 
+      {% if bloqueado %}
+      <div class="login-error">
+        <i class="bi bi-shield-lock me-2"></i>
+        Demasiados intentos fallidos. Por seguridad el acceso quedó bloqueado por {{ horas_bloqueo }} hora{{ horas_bloqueo|pluralize }}. Probá más tarde.
+      </div>
+      {% endif %}
+
       {% if form.errors %}
       <div class="login-error">
         <i class="bi bi-exclamation-circle me-2"></i>

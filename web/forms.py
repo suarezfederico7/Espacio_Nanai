@@ -15,6 +15,20 @@ def _w(cls=CSS_INPUT, **kw):
 
 
 class ContactoForm(forms.ModelForm):
+    # Campo trampa (honeypot): oculto para las personas, los bots suelen completarlo.
+    sitio_web = forms.CharField(
+        required=False, label='No completar este campo',
+        widget=forms.TextInput(attrs={
+            'autocomplete': 'off', 'tabindex': '-1',
+            'style': 'position:absolute;left:-10000px;', 'aria-hidden': 'true',
+        }),
+    )
+
+    def clean_sitio_web(self):
+        if self.cleaned_data.get('sitio_web'):
+            raise forms.ValidationError('Envío rechazado.')
+        return ''
+
     class Meta:
         model = MensajeContacto
         fields = ['nombre', 'email', 'telefono', 'asunto', 'mensaje']

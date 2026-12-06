@@ -1,4 +1,9 @@
 from django.db import models
+from django.core.validators import FileExtensionValidator
+
+# Tipos de archivo permitidos al subir (evita HTML, SVG, scripts, etc.)
+EXTENSIONES_VIDEO = ['mp4', 'webm', 'ogg']
+EXTENSIONES_RECURSO = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'txt', 'jpg', 'jpeg', 'png', 'zip']
 
 
 def _read_img_dims(field):
@@ -198,7 +203,11 @@ class Video(models.Model):
         verbose_name='ID de YouTube',
         help_text='El código al final de la URL de YouTube. Ej: dQw4w9WgXcQ'
     )
-    archivo_video = models.FileField(upload_to='videos/', blank=True, null=True, verbose_name='Archivo de video (alternativo)')
+    archivo_video = models.FileField(
+        upload_to='videos/', blank=True, null=True, verbose_name='Archivo de video (alternativo)',
+        validators=[FileExtensionValidator(EXTENSIONES_VIDEO)],
+        help_text='Formatos: ' + ', '.join(EXTENSIONES_VIDEO),
+    )
     miniatura = models.ImageField(upload_to='videos/', blank=True, null=True, verbose_name='Miniatura personalizada')
     miniatura_ancho = models.PositiveIntegerField(null=True, blank=True, editable=False)
     miniatura_alto  = models.PositiveIntegerField(null=True, blank=True, editable=False)
@@ -239,7 +248,11 @@ class Video(models.Model):
 class Recurso(models.Model):
     titulo = models.CharField(max_length=200)
     descripcion = models.TextField(blank=True)
-    archivo = models.FileField(upload_to='resources/', blank=True, null=True)
+    archivo = models.FileField(
+        upload_to='resources/', blank=True, null=True,
+        validators=[FileExtensionValidator(EXTENSIONES_RECURSO)],
+        help_text='Formatos: ' + ', '.join(EXTENSIONES_RECURSO),
+    )
     url_externa = models.URLField(blank=True, verbose_name='URL externa (Google Drive, etc.)')
     icono = models.CharField(max_length=50, default='bi-file-earmark-pdf', verbose_name='Ícono Bootstrap')
     gratuito = models.BooleanField(default=True, verbose_name='Gratuito')

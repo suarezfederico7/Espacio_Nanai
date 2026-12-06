@@ -33,7 +33,10 @@ DJANGO_SECRET_KEY=<la clave generada>
 DJANGO_DEBUG=False
 DJANGO_ALLOWED_HOSTS=USUARIO.pythonanywhere.com
 DJANGO_CSRF_TRUSTED_ORIGINS=https://USUARIO.pythonanywhere.com
+DJANGO_ADMIN_URL=<una ruta difícil de adivinar, ej: gestion-7f3k2/>
 ```
+
+> El panel propio sigue en `/entrar/`. El admin de Django queda en la ruta que pongas en `DJANGO_ADMIN_URL`; guardala, porque no aparece en ningún link público.
 
 ## 3. Base de datos y archivos subidos
 
@@ -103,6 +106,15 @@ En la pestaña **Web**:
 - Entrá al panel y mandá un correo de prueba desde la configuración de correo. Con Gmail tenés que usar una **contraseña de aplicación**.
 - Si algo falla, mirá el **Error log** en la pestaña Web.
 - Chequeo de seguridad: `python manage.py check --deploy`.
+
+## Si quedás bloqueado al entrar
+
+Después de 5 claves incorrectas seguidas, el login queda bloqueado 1 hora para ese usuario desde esa IP. Para desbloquear antes, en una consola Bash:
+
+```bash
+cd ~/Espacio_Nanai && source .venv/bin/activate
+python manage.py axes_reset
+```
 
 ## Actualizar el sitio después de un cambio
 

@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'axes',
     'web',
 ]
 
@@ -47,7 +48,34 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Debe ir último: bloquea el login después de varios intentos fallidos
+    'axes.middleware.AxesMiddleware',
 ]
+
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# Bloqueo de login (django-axes): 5 intentos fallidos por usuario + IP -> 1 hora bloqueado.
+# Cubre tanto /entrar/ como el admin de Django.
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 1  # horas
+AXES_LOCKOUT_PARAMETERS = [['username', 'ip_address']]
+AXES_RESET_ON_SUCCESS = True
+AXES_CLIENT_IP_CALLABLE = 'web.security.client_ip'
+AXES_LOCKOUT_CALLABLE = 'web.security.login_bloqueado'
+
+# Caché en archivos: la comparten todos los procesos del servidor (límite del formulario de contacto)
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': BASE_DIR / '.cache',
+    }
+}
+
+# Ruta del admin de Django. En producción conviene una poco obvia (ver .env.example).
+ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', 'admin/').strip('/') + '/'
 
 ROOT_URLCONF = 'Desarrollo.urls'
 
