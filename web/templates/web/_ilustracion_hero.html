@@ -1,0 +1,68 @@
+<svg class="hero-svg" viewBox="0 0 560 480" role="img" aria-label="Ilustración: un globo de diálogo con ondas de voz y notas musicales">
+  <!-- Fondo orgánico -->
+  <path d="M287 22c88-6 178 38 225 112 46 73 41 175-7 247-49 73-141 113-230 106-88-7-171-60-213-133C20 280 23 181 75 112 124 46 199 28 287 22z" fill="#F7C4BD"/>
+  <!-- Sol / círculo coral -->
+  <circle cx="352" cy="214" r="118" fill="#F5918F"/>
+  <circle cx="352" cy="214" r="118" fill="url(#luzCoral)"/>
+
+  <!-- Pentagrama ondulado -->
+  <g fill="none" stroke="#FEFEFD" stroke-width="3" stroke-linecap="round" opacity=".75">
+    <path d="M30 398c60-26 120-26 180 0s120 26 180 0 120-26 160-8"/>
+    <path d="M30 418c60-26 120-26 180 0s120 26 180 0 120-26 160-8"/>
+    <path d="M30 438c60-26 120-26 180 0s120 26 180 0 120-26 160-8"/>
+  </g>
+
+  <!-- Ondas de sonido saliendo del globo -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M392 168c22 26 22 68 0 94" stroke="#71494A" stroke-width="11"/>
+    <path d="M426 140c38 44 38 106 0 150" stroke="#71494A" stroke-width="11" opacity=".75"/>
+    <path d="M460 112c54 62 54 144 0 206" stroke="#FEFEFD" stroke-width="11" opacity=".9"/>
+  </g>
+
+  <!-- Globo de diálogo: sombra plana + cuerpo -->
+  <path d="M134 166h196a62 62 0 0 1 62 62v26a62 62 0 0 1-62 62H196l-52 42 8-44a62 62 0 0 1-80-60v-26a62 62 0 0 1 62-62z" fill="#E59C95" transform="translate(10 12)"/>
+  <path d="M134 166h196a62 62 0 0 1 62 62v26a62 62 0 0 1-62 62H196l-52 42 8-44a62 62 0 0 1-80-60v-26a62 62 0 0 1 62-62z" fill="#FEFEFD"/>
+  <path d="M134 166h196a62 62 0 0 1 62 62v4c-14-30-40-46-74-46H128c-30 0-52 14-56 40v2a62 62 0 0 1 62-62z" fill="#FADCD6" opacity=".6"/>
+
+  <!-- Barras de voz dentro del globo -->
+  <g class="voz" fill="#71494A">
+    <rect x="128" y="226" width="16" height="30" rx="8"/>
+    <rect x="160" y="208" width="16" height="66" rx="8"/>
+    <rect x="192" y="190" width="16" height="102" rx="8" fill="#F5918F"/>
+    <rect x="224" y="212" width="16" height="58" rx="8"/>
+    <rect x="256" y="198" width="16" height="86" rx="8"/>
+    <rect x="288" y="220" width="16" height="42" rx="8"/>
+    <rect x="320" y="230" width="16" height="22" rx="8" fill="#BF9F9F"/>
+  </g>
+
+  <!-- Corcheas unidas (arriba a la derecha) -->
+  <g fill="#71494A" transform="translate(424 30) rotate(8)">
+    <ellipse cx="14" cy="86" rx="17" ry="12" transform="rotate(-22 14 86)"/>
+    <ellipse cx="74" cy="74" rx="17" ry="12" transform="rotate(-22 74 74)"/>
+    <rect x="25" y="16" width="7" height="72" rx="3"/>
+    <rect x="85" y="4" width="7" height="72" rx="3"/>
+    <path d="M25 16l67-12v16l-67 12z"/>
+  </g>
+
+  <!-- Negra suelta (abajo a la izquierda) -->
+  <g fill="#BF9F9F" transform="translate(52 300) rotate(-10)">
+    <ellipse cx="14" cy="64" rx="15" ry="11" transform="rotate(-22 14 64)"/>
+    <rect x="23" y="4" width="6" height="62" rx="3"/>
+    <path d="M29 4c10 10 26 14 24 34-6-10-14-14-24-14z"/>
+  </g>
+
+  <!-- Destellos -->
+  <g fill="#FEFEFD">
+    <circle cx="98" cy="104" r="7"/>
+    <circle cx="124" cy="78" r="4"/>
+    <circle cx="500" cy="372" r="6"/>
+    <circle cx="300" cy="64" r="5" fill="#F5918F"/>
+  </g>
+
+  <defs>
+    <radialGradient id="luzCoral" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#FFD0C8" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#F5918F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

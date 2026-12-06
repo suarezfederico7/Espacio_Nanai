@@ -61,11 +61,30 @@
   </section>
   {% else %}
   <section class="hero-default">
-    <div class="container text-center py-5">
-      <h1 class="display-4 fw-bold text-brand">{{ config.nombre_sitio }}</h1>
-      <p class="lead text-muted mt-3">{{ config.tagline }}</p>
-      <a href="{% url 'web:contacto' %}" class="btn btn-nanai mt-4 px-5">Contactanos</a>
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">{{ config.nombre_sitio }}</h1>
+          {% if config.tagline %}<p class="hero-lead">{{ config.tagline }}</p>{% endif %}
+          <div class="hero-actions">
+            <a href="{% url 'web:contacto' %}" class="btn-nanai">Pedí un turno</a>
+            <a href="{% url 'web:servicios' %}" class="btn-outline-nanai">Conocé los servicios</a>
+          </div>
+          {% if servicios or config.direccion %}
+          <ul class="hero-chips">
+            {% for servicio in servicios %}
+            <li><i class="bi {{ servicio.icono }}"></i>{{ servicio.titulo }}</li>
+            {% endfor %}
+            {% if config.direccion %}<li><i class="bi bi-geo-alt"></i>{{ config.direccion }}</li>{% endif %}
+          </ul>
+          {% endif %}
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          {% include 'web/_ilustracion_hero.html' %}
+        </div>
+      </div>
     </div>
+    <svg class="wave-edge" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V34c160-30 320-38 480-20s320 40 480 34 320-34 480-40v62z"/></svg>
   </section>
   {% endif %}
   {% if config.solo_particular %}
@@ -84,15 +103,18 @@
   <section id="servicios" class="section-nanai {{ sec.fondo_class }}"
            style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
     <div class="container">
-      <div class="section-header text-center mb-5">
-        <span class="section-badge">Lo que hacemos</span>
-        <h2 class="section-title">{{ sec.titulo_custom|default:"Nuestros Servicios" }}</h2>
-        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Acompañamiento terapéutico especializado con amor y dedicación" }}</p>
+      <div class="section-head">
+        <div>
+          <span class="section-badge">Lo que hacemos</span>
+          <h2 class="section-title">{{ sec.titulo_custom|default:"Nuestros Servicios" }}</h2>
+          <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Acompañamiento terapéutico especializado con amor y dedicación" }}</p>
+        </div>
+        <a href="{% url 'web:servicios' %}" class="link-arrow">Ver todos los servicios <i class="bi bi-arrow-right"></i></a>
       </div>
 
-      <div class="row g-4 justify-content-center">
+      <div class="cards-grid" style="--cols:{{ sec.servicios_columnas|default:3 }}">
         {% for servicio in servicios %}
-        <div class="{{ sec.servicios_col }} col-md-6">
+        <div>
           <div class="service-card h-100">
             {% if servicio.imagen %}
             <div class="service-card-img" {% if servicio.imagen_ancho and servicio.imagen_alto %}style="--si-ratio:{{ servicio.imagen_ancho }}/{{ servicio.imagen_alto }}"{% endif %}>
@@ -126,9 +148,6 @@
         {% endfor %}
       </div>
 
-      <div class="text-center mt-4">
-        <a href="{% url 'web:servicios' %}" class="btn btn-outline-nanai">Ver todos los servicios</a>
-      </div>
     </div>
   </section>
   {% endif %}
@@ -140,29 +159,31 @@
            style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
     <div class="container">
       <div class="row align-items-center g-5">
-        <div class="col-lg-6">
+        <div class="col-lg-5">
           <span class="section-badge">Quiénes somos</span>
           <h2 class="section-title">{{ sec.titulo_custom|default:"Un espacio creado con amor" }}</h2>
-          <p class="text-muted mt-3">
+          <p class="section-lead mt-3">
             {{ sec.subtitulo_custom|default:"En Espacio Nanai creemos que cada proceso terapéutico es único. Te acompañamos de manera empática y amorosa, respetando tus tiempos y necesidades." }}
           </p>
           {% if not sec.subtitulo_custom %}
-          <p class="text-muted">
+          <p class="section-lead">
             Nuestras consultas son en el <strong>Barrio de Flores, CABA</strong>. Te esperamos.
           </p>
           {% endif %}
-          {% if config.google_maps_url %}
-          <a href="{{ config.google_maps_url }}" target="_blank" class="btn btn-nanai mt-3">
-            <i class="bi bi-geo-alt me-2"></i> Ver ubicación
-          </a>
-          {% endif %}
-          <a href="{% url 'web:nosotros' %}" class="btn btn-outline-nanai mt-3 ms-2">Conocer el equipo</a>
+          <div class="hero-actions">
+            <a href="{% url 'web:nosotros' %}" class="btn-nanai">Conocer el equipo</a>
+            {% if config.google_maps_url %}
+            <a href="{{ config.google_maps_url }}" target="_blank" rel="noopener" class="btn-outline-nanai">
+              <i class="bi bi-geo-alt me-1"></i> Ver ubicación
+            </a>
+            {% endif %}
+          </div>
         </div>
-        <div class="col-lg-6">
+        <div class="col-lg-7">
           {% if profesionales %}
-          <div class="row g-3">
+          <div class="team-grid">
             {% for prof in profesionales %}
-            <div class="col-sm-6">
+            <div>
               <div class="team-card">
                 {% if prof.foto %}
                 <img src="{{ prof.foto.url }}" alt="{{ prof.nombre }}" class="team-card-photo">
@@ -188,10 +209,13 @@
   <section id="galeria" class="section-nanai {{ sec.fondo_class }}"
            style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
     <div class="container">
-      <div class="section-header text-center mb-5">
-        <span class="section-badge">Nuestro espacio</span>
-        <h2 class="section-title">{{ sec.titulo_custom|default:"Galería de fotos" }}</h2>
-        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Conocé nuestro lugar de trabajo" }}</p>
+      <div class="section-head">
+        <div>
+          <span class="section-badge">Nuestro espacio</span>
+          <h2 class="section-title">{{ sec.titulo_custom|default:"Galería de fotos" }}</h2>
+          <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Conocé nuestro lugar de trabajo" }}</p>
+        </div>
+        <a href="{% url 'web:galeria' %}" class="link-arrow">Ver galería completa <i class="bi bi-arrow-right"></i></a>
       </div>
 
       <div class="gallery-grid"
@@ -212,9 +236,6 @@
         {% endfor %}
       </div>
 
-      <div class="text-center mt-4">
-        <a href="{% url 'web:galeria' %}" class="btn btn-outline-nanai">Ver galería completa</a>
-      </div>
     </div>
   </section>
   {% endif %}
@@ -226,15 +247,18 @@
   <section id="videos" class="section-nanai {{ sec.fondo_class }}"
            style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
     <div class="container">
-      <div class="section-header text-center mb-5">
-        <span class="section-badge">Contenido</span>
-        <h2 class="section-title">{{ sec.titulo_custom|default:"Videos" }}</h2>
-        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Aprendé y conocenos a través de nuestros videos" }}</p>
+      <div class="section-head">
+        <div>
+          <span class="section-badge">Contenido</span>
+          <h2 class="section-title">{{ sec.titulo_custom|default:"Videos" }}</h2>
+          <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Aprendé y conocenos a través de nuestros videos" }}</p>
+        </div>
+        <a href="{% url 'web:videos' %}" class="link-arrow">Ver todos los videos <i class="bi bi-arrow-right"></i></a>
       </div>
 
-      <div class="row g-4">
+      <div class="cards-grid" style="--cols:{{ sec.videos_columnas|default:3 }}">
         {% for video in videos %}
-        <div class="{{ sec.videos_col }} col-md-6">
+        <div>
           <div class="video-card">
             {% if video.youtube_id %}
             <div class="video-thumb"
@@ -243,7 +267,7 @@
               <img src="{{ video.thumbnail_url }}" alt="{{ video.titulo }}"
                    {% if video.miniatura_ancho %} width="{{ video.miniatura_ancho }}" height="{{ video.miniatura_alto }}"{% endif %}
                    loading="lazy">
-              <div class="video-play-btn"><i class="bi bi-play-circle-fill"></i></div>
+              <div class="video-play-btn"><i class="bi bi-play-fill"></i></div>
             </div>
             {% elif video.archivo_video %}
             <div class="video-thumb">
@@ -261,9 +285,6 @@
         {% endfor %}
       </div>
 
-      <div class="text-center mt-4">
-        <a href="{% url 'web:videos' %}" class="btn btn-outline-nanai">Ver todos los videos</a>
-      </div>
     </div>
   </section>
   {% endif %}
@@ -275,16 +296,18 @@
   <section id="recursos" class="section-nanai {{ sec.fondo_class }}"
            style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
     <div class="container">
-      <div class="section-header text-center mb-5">
-        <span class="section-badge">Material gratuito</span>
-        <h2 class="section-title">{{ sec.titulo_custom|default:"Recursos descargables" }}</h2>
-        {% if sec.subtitulo_custom %}
-        <p class="section-subtitle">{{ sec.subtitulo_custom }}</p>
-        {% endif %}
+      <div class="section-head">
+        <div>
+          <span class="section-badge">Material gratuito</span>
+          <h2 class="section-title">{{ sec.titulo_custom|default:"Recursos descargables" }}</h2>
+          {% if sec.subtitulo_custom %}
+          <p class="section-subtitle">{{ sec.subtitulo_custom }}</p>
+          {% endif %}
+        </div>
       </div>
-      <div class="row g-4 justify-content-center">
+      <div class="cards-grid" style="--cols:{{ sec.recursos_columnas|default:3 }}">
         {% for recurso in recursos %}
-        <div class="{{ sec.recursos_col }} col-md-6">
+        <div>
           <div class="recurso-card h-100">
             <div class="recurso-icon"><i class="bi {{ recurso.icono }}"></i></div>
             <div class="recurso-body">
@@ -311,9 +334,11 @@
   {% if redes %}
   <section class="section-nanai {{ sec.fondo_class }}"
            style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
-    <div class="container text-center">
-      <h2 class="section-title mb-2">{{ sec.titulo_custom|default:"Seguinos en redes" }}</h2>
-      <p class="section-subtitle mb-4">{{ sec.subtitulo_custom|default:"Compartimos contenido y novedades todos los días" }}</p>
+    <div class="container redes-band">
+      <div>
+        <h2 class="section-title">{{ sec.titulo_custom|default:"Seguinos en redes" }}</h2>
+        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Compartimos contenido y novedades todos los días" }}</p>
+      </div>
       <div class="redes-big-icons">
         {% for red in redes %}
         <a href="{{ red.url }}" target="_blank" rel="noopener" class="social-big-icon" title="{{ red.get_plataforma_display }}">
@@ -332,13 +357,15 @@
   <section id="contacto" class="section-nanai {{ sec.fondo_class }}"
            style="padding-top:{{ sec.padding_css }};padding-bottom:{{ sec.padding_css }};">
     <div class="container">
-      <div class="section-header text-center mb-5">
-        <span class="section-badge">Escribinos</span>
-        <h2 class="section-title">{{ sec.titulo_custom|default:"Contacto" }}</h2>
-        <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Estamos para ayudarte. Consultanos sin compromiso." }}</p>
+      <div class="section-head">
+        <div>
+          <span class="section-badge">Escribinos</span>
+          <h2 class="section-title">{{ sec.titulo_custom|default:"Contacto" }}</h2>
+          <p class="section-subtitle">{{ sec.subtitulo_custom|default:"Estamos para ayudarte. Consultanos sin compromiso." }}</p>
+        </div>
       </div>
 
-      <div class="row g-5 justify-content-center">
+      <div class="row g-4">
         <div class="col-lg-5">
           <div class="contact-info-card">
             <h5 class="mb-4">Información de contacto</h5>
@@ -357,13 +384,13 @@
               {% endif %}
             </ul>
             {% if config.google_maps_url %}
-            <a href="{{ config.google_maps_url }}" target="_blank" class="btn btn-nanai w-100 mt-3">
+            <a href="{{ config.google_maps_url }}" target="_blank" class="btn-light-pill mt-3">
               <i class="bi bi-map me-2"></i> Cómo llegar
             </a>
             {% endif %}
             {% if redes %}
             <div class="mt-4">
-              <p class="fw-semibold mb-2 small text-muted">Redes sociales</p>
+              <p class="contact-social-label">Redes sociales</p>
               {% for red in redes %}
               <a href="{{ red.url }}" target="_blank" class="social-icon me-2" title="{{ red.get_plataforma_display }}">
                 <i class="bi {{ red.icono }}"></i>
@@ -374,7 +401,7 @@
           </div>
         </div>
 
-        <div class="col-lg-6">
+        <div class="col-lg-7">
           <div class="contact-form-card p-0 overflow-hidden">
             <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdm5sQTJtvfrcJyJjcTG1Dq9-3WBBsN5nkS7zC6RfPhwDU2Cg/viewform?embedded=true"
                     width="100%" height="700" frameborder="0" marginheight="0" marginwidth="0"
@@ -494,7 +521,7 @@
         {% endif %}
         {% if sec.boton_texto and sec.boton_url %}
         <div class="text-center mt-4">
-          <a href="{{ sec.boton_url }}" class="btn btn-nanai px-5 py-3">{{ sec.boton_texto }}</a>
+          <a href="{{ sec.boton_url }}" class="btn-nanai">{{ sec.boton_texto }}</a>
         </div>
         {% endif %}
       </div>

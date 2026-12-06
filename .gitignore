@@ -288,3 +288,5 @@ pyrightconfig.json
 staticfiles/
 # Configuración local de Claude Code
 .claude/settings.local.json
+# Configuración local del preview de Claude Code
+.claude/launch.json

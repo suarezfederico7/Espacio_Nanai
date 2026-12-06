@@ -21,7 +21,7 @@
           {% if video.youtube_id %}
           <div class="video-thumb" {% if video.miniatura_ancho and video.miniatura_alto %}style="--vt-ratio:{{ video.miniatura_ancho }}/{{ video.miniatura_alto }}"{% endif %} data-bs-toggle="modal" data-bs-target="#modalVideo" data-embed="{{ video.embed_url }}">
             <img src="{{ video.thumbnail_url }}" alt="{{ video.titulo }}"{% if video.miniatura_ancho %} width="{{ video.miniatura_ancho }}" height="{{ video.miniatura_alto }}"{% endif %} loading="lazy">
-            <div class="video-play-btn"><i class="bi bi-play-circle-fill"></i></div>
+            <div class="video-play-btn"><i class="bi bi-play-fill"></i></div>
           </div>
           {% elif video.archivo_video %}
           <div class="ratio ratio-16x9">

@@ -22,20 +22,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
   {% endif %}
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="{% static 'web/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/style.css' %}?v=7">
   <!-- Estilos visuales dinámicos -->
   <style>
     :root {
-      --font-head: {{ estilo.css_font_titulo }};
-      --font-body: {{ estilo.css_font_cuerpo }};
+      --font-head: {{ estilo.css_font_titulo|safe }};
+      --font-body: {{ estilo.css_font_cuerpo|safe }};
     }
     html { font-size: {{ estilo.css_tamano_base }}; }
     h1,h2,h3,h4,h5,h6,
     .section-title,.hero-title,.banner-title,
     .service-card-title,.footer-brand-name,
-    .navbar-brand { font-family: {{ estilo.css_font_titulo }} !important; }
+    .navbar-brand { font-family: {{ estilo.css_font_titulo|safe }} !important; }
     body,p,.nav-link,input,select,textarea,
-    .btn,.footer-tagline,.footer-links a { font-family: {{ estilo.css_font_cuerpo }}; }
+    .btn,.footer-tagline,.footer-links a { font-family: {{ estilo.css_font_cuerpo|safe }}; }
     .navbar-logo { height: {{ estilo.header_logo_alto }}px !important; width: auto; }
     .footer-logo { height: {{ estilo.header_logo_alto }}px !important; width: auto; }
     {% if estilo.header_fondo == 'transparente' %}
@@ -45,17 +45,19 @@
     {% elif estilo.header_fondo == 'oscuro' %}
     .navbar-nanai { background: var(--rose) !important; border-bottom-color: var(--rose) !important; }
     .navbar-nanai .nav-link { color: rgba(255,255,255,.85) !important; }
-    .navbar-nanai .nav-link:hover { color: #fff !important; background: rgba(255,255,255,.12) !important; }
+    .navbar-nanai .nav-link:hover,.navbar-nanai .nav-link.active { color: #fff !important; background: rgba(255,255,255,.12) !important; }
     {% endif %}
     {% if estilo.footer_fondo == 'rose' %}
     .footer-nanai { background: var(--rose) !important; }
-    .footer-heading,.footer-copy { color: rgba(255,255,255,.9) !important; }
-    .footer-links a,.footer-tagline { color: rgba(255,255,255,.75) !important; }
-    .footer-divider { border-color: rgba(255,255,255,.15) !important; }
+    .footer-wave path { fill: var(--rose) !important; }
     {% elif estilo.footer_fondo == 'blanco' %}
-    .footer-nanai { background: #fff !important; }
+    .footer-nanai { background: var(--footer-bg) !important; color: var(--text) !important; }
     .footer-heading { color: var(--rose) !important; }
-    .footer-divider { border-color: var(--light) !important; }
+    .footer-links a,.footer-links li,.footer-tagline,.footer-copy { color: var(--text-soft) !important; }
+    .footer-links a:hover { color: var(--rose) !important; }
+    .footer-social .social-icon { background: var(--pastel) !important; color: var(--rose) !important; }
+    .footer-divider { border-color: var(--line) !important; }
+    .footer-wave path { fill: var(--footer-bg) !important; }
     {% endif %}
   </style>
 
@@ -122,8 +124,9 @@
 </main>
 
 <!-- FOOTER -->
-<footer class="footer-nanai pt-5 pb-3 mt-5">
-  <div class="container">
+<footer class="footer-nanai pb-3">
+  <svg class="footer-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V28c120-18 240-26 360-14s240 30 360 26 240-26 360-30 240 8 360 18v32z"/></svg>
+  <div class="container pt-4">
     <div class="row g-4">
 
       <!-- Columna marca -->
@@ -199,7 +202,7 @@
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Script propio -->
-<script src="{% static 'web/js/main.js' %}"></script>
+<script src="{% static 'web/js/main.js' %}?v=7"></script>
 
 {% block extra_scripts %}{% endblock %}
 </body>
